@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>求职中台</title>
+<style>
+  :root {
+    font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    color:#172033; background:#f5f6f8;
+    --line:#dfe5ee; --divider:#edf0f4; --fill:#f8f9fb;
+    --muted:#718096; --muted2:#53627a; --desc:#5e6b82;
+    --brand:#c2410c; --brand-deep:#9a3412; --brand-tint:#fff1e8;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { background:#f5f6f8; }
+  button, input, textarea, select { font:inherit; }
+  button { cursor:pointer; }
+  .app { display:flex; min-height:100vh; }
+
+  .sider { position:sticky; top:0; width:268px; flex:0 0 268px; height:100vh; display:flex;
+           flex-direction:column; background:#fff; border-right:1px solid var(--line); }
+  .brand { height:56px; flex:0 0 56px; display:flex; align-items:center; gap:8px; padding:0 16px;
+           border-bottom:1px solid var(--line); white-space:nowrap; }
+  .brand-mark { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center;
+                border-radius:6px; background:var(--brand); color:#fff; font-size:12px; font-weight:800; }
+  .brand-name { font-size:16px; font-weight:700; }
+  .sider-body { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .new-task { padding:12px; border-bottom:1px solid var(--divider); }
+  .new-task button { width:100%; }
+  .tasks { flex:1; overflow-y:auto; padding:6px 8px; }
+  .tasks-group { padding:8px 8px 4px; color:var(--muted); font-size:12px; }
+  .task { width:100%; text-align:left; border:0; background:transparent; border-radius:6px;
+          padding:8px 10px; margin-bottom:2px; color:var(--muted2); }
+  .task:hover { background:var(--fill); }
+  .task.on { background:var(--brand-tint); }
+  .task b { display:block; font-size:13px; color:#172033; font-weight:600;
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .task.on b { color:var(--brand-deep); }
+  .task span { display:block; margin-top:2px; font-size:12px; color:var(--muted);
+               overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .task .stepdot { display:inline-block; margin-left:4px; padding:0 6px; border-radius:8px;
+                   background:#edf0f4; color:var(--muted2); font-size:11px; }
+  .tasks-empty { padding:14px 10px; color:var(--muted); font-size:13px; line-height:20px; }
+  .task-group-head { display:flex; align-items:center; justify-content:space-between;
+                     padding:10px 8px 4px; color:#172033; font-size:12px; font-weight:600; }
+  .task-group-head em { font-style:normal; color:var(--muted); font-weight:400; }
+  .task-row { position:relative; }
+  .task-row .task { padding-right:26px; }
+  .task-del { position:absolute; right:6px; top:8px; width:20px; height:20px; line-height:16px;
+              border:0; border-radius:4px; background:transparent; color:var(--muted);
+              font-size:15px; opacity:0; }
+  .task-row:hover .task-del { opacity:1; }
+  .task-del:hover { background:#fdecec; color:#b3261e; }
+  .sider-foot { border-top:1px solid var(--line); padding:8px; }
+  .foot-item { width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border:0;
+               border-radius:6px; background:transparent; color:var(--muted2); font-size:13px; text-align:left; }
+  .foot-item:hover { background:var(--fill); }
+  .foot-item.on { background:var(--brand-tint); color:var(--brand-deep); font-weight:600; }
+  .status { display:flex; align-items:center; gap:6px; padding:8px 12px 4px; color:var(--muted); font-size:12px; }
+  .dot { width:6px; height:6px; border-radius:50%; background:#16a34a; }
+  .dot.off { background:#b3261e; }
+
+  .main { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar { position:sticky; top:0; z-index:20; height:56px; flex:0 0 56px; display:flex;
+            align-items:center; justify-content:space-between; gap:16px; padding:0 24px;
+            background:#fff; border-bottom:1px solid var(--line); }
+  .crumb { color:var(--muted); font-size:13px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .crumb b { color:#172033; font-weight:600; }
+  .tag { display:inline-flex; align-items:center; gap:6px; padding:1px 10px; border:1px solid var(--line);
+         border-radius:10px; background:#fff; color:var(--muted2); font-size:12px; }
+  .content { padding:24px; display:grid; gap:16px; align-content:start; max-width:1100px; width:100%; }
+
+  .page-header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+  .page-heading h2 { margin:0; font-size:20px; line-height:28px; }
+  .page-desc { margin-top:2px; max-width:760px; color:var(--desc); font-size:13px; line-height:20px; }
+  .page-actions { display:flex; gap:8px; flex:0 0 auto; flex-wrap:wrap; }
+
+  .stepper { display:flex; gap:8px; flex-wrap:wrap; }
+  .step { flex:1; min-width:140px; display:flex; align-items:center; gap:8px; padding:10px 14px;
+          border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--muted2); font-size:14px; }
+  .step em { width:22px; height:22px; flex:0 0 22px; display:grid; place-items:center; border-radius:50%;
+             background:#edf0f4; font-size:12px; font-style:normal; }
+  .step.on { border-color:var(--brand); background:var(--brand-tint); color:var(--brand-deep); font-weight:600; }
+  .step.on em { background:var(--brand); color:#fff; }
+  .step.done em { background:#16a34a; color:#fff; }
+
+  .surface { border:1px solid var(--line); border-radius:8px; background:#fff; overflow:hidden; }
+  .surface-toolbar { min-height:56px; display:flex; align-items:center; justify-content:space-between;
+                     gap:16px; padding:8px 16px; border-bottom:1px solid var(--line); }
+  .surface-toolbar strong { display:block; font-size:14px; }
+  .surface-toolbar span { display:block; margin-top:2px; color:var(--muted); font-size:12px; }
+  .surface-body { padding:16px; }
+
+  textarea, input:not([type=file]), select { width:100%; padding:8px 12px; border:1px solid var(--line);
+    border-radius:6px; background:#fff; color:#172033; line-height:22px; }
+  textarea { resize:vertical; min-height:92px; }
+  textarea:focus, input:focus, select:focus { outline:none; border-color:#9db2d0; box-shadow:0 0 0 2px #e8eef7; }
+
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 16px;
+         border:1px solid var(--line); border-radius:6px; background:#fff; color:#172033;
+         font-size:14px; line-height:22px; }
+  .btn:hover { border-color:#9db2d0; color:var(--brand-deep); }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .btn-primary:hover { background:#a8380a; border-color:#a8380a; color:#fff; }
+  .btn-sm { padding:3px 10px; font-size:12px; line-height:18px; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .row-between { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .hint { color:var(--muted); font-size:12px; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .metric { padding:16px; border:1px solid #e7ebf1; border-radius:6px; background:var(--fill); }
+  .metric span { color:var(--muted); font-size:12px; }
+  .metric strong { display:block; margin-top:6px; font-size:24px; line-height:1.3; }
+
+  .result-block + .result-block { margin-top:16px; padding-top:16px; border-top:1px solid var(--divider); }
+  .result-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .result-head h3 { margin:0; color:var(--muted2); font-size:13px; font-weight:500; }
+  .result-text { margin-top:8px; white-space:pre-wrap; word-break:break-word; font-size:14px; line-height:24px; }
+  .meta { margin-top:12px; color:var(--muted); font-size:12px; }
+  pre.out { margin:0; white-space:pre-wrap; word-break:break-word; color:#172033;
+            font:13px/24px "PingFang SC", system-ui, sans-serif; }
+  pre.out:empty::before { content:"还没有结果。"; color:var(--muted); }
+
+  /* 改简历：逐句诊断卡 */
+  .rs { padding:12px 0; border-top:1px solid var(--divider); }
+  .rs:first-child { border-top:0; padding-top:2px; }
+  .rs-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .rs-head b { font-size:13px; }
+  .rs-raw { margin-top:6px; padding:8px 10px; border-radius:6px; background:#fdf3f2;
+            color:#8a4a45; font-size:13px; line-height:21px; text-decoration:line-through
+            text-decoration-color:#e0b4b0; }
+  .rs-new { margin-top:6px; padding:8px 10px; border-radius:6px; background:#f0f8f3;
+            color:#1d4d33; font-size:13px; line-height:21px; }
+  .rs-why { margin-top:6px; font-size:12px; line-height:20px; color:var(--muted); }
+  .rs-ref { padding:0 6px; border-radius:4px; background:var(--brand-tint); color:var(--brand-deep);
+            font-size:11px; line-height:18px; }
+
+  /* 面试诊断 */
+  .verdict { display:flex; align-items:flex-start; gap:10px; padding:12px 14px;
+             border:1px solid var(--line); border-radius:8px; background:var(--fill); }
+  .verdict .lv { flex:0 0 auto; padding:2px 10px; border-radius:12px; font-size:12px;
+                 font-weight:600; background:#eef4ff; color:#2f5aa8; }
+  .verdict .lv.good { background:#e8f7ee; color:#15803d; }
+  .verdict .lv.bad { background:#fdecec; color:#b3261e; }
+  .verdict .lv.mid { background:var(--brand-tint); color:var(--brand-deep); }
+  .verdict p { margin:0; font-size:13px; line-height:22px; color:#172033; }
+  .dim { display:grid; grid-template-columns:104px minmax(0,1fr); gap:10px;
+         padding:9px 0; border-top:1px solid var(--divider); }
+  .dim:first-child { border-top:0; }
+  .dim-name { font-size:13px; color:#172033; }
+  .dim-name em { display:block; font-style:normal; color:var(--brand); font-size:12px; }
+  .dim-bar { height:6px; border-radius:3px; background:var(--fill); overflow:hidden; margin:4px 0 6px; }
+  .dim-bar i { display:block; height:100%; background:var(--brand); border-radius:3px; }
+  .dim-why { font-size:12px; line-height:20px; color:var(--muted); }
+  .dim-ev { margin-top:3px; font-size:12px; line-height:20px; color:#8a97ad; }
+  .pat { padding:9px 0; border-top:1px solid var(--divider); }
+  .pat:first-child { border-top:0; }
+  .pat b { font-size:13px; }
+  .pat p { margin:3px 0 0; font-size:12px; line-height:20px; color:var(--muted); }
+  .pat ul { margin:4px 0 0; padding-left:16px; font-size:12px; line-height:20px; color:#8a97ad; }
+  .ans { padding:12px 0; border-top:1px solid var(--divider); }
+  .ans:first-child { border-top:0; }
+  .ans-q { font-size:13px; color:var(--muted2); line-height:20px; }
+  .ans-a { margin-top:6px; font-size:14px; line-height:24px; color:#172033; }
+  .ans-src { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; }
+  .ans-bad { margin-top:6px; color:#b3261e; font-size:12px; }
+
+  .req-list { display:grid; }
+  .req-row { display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px;
+             padding:10px 0; border-top:1px solid var(--divider); }
+  .req-row:first-child { border-top:0; padding-top:2px; }
+  .req-row.dim { opacity:.6; }
+  .req-rank { width:22px; height:22px; display:grid; place-items:center; border-radius:50%;
+              background:var(--fill); color:var(--muted2); font-size:12px; font-weight:600; }
+  .req-row.top .req-rank { background:var(--brand); color:#fff; }
+  .req-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .req-head b { font-size:14px; }
+  .req-level { padding:0 6px; border-radius:4px; font-size:11px; line-height:18px;
+               background:var(--fill); color:var(--muted2); }
+  .req-level.top { background:var(--brand-tint); color:var(--brand-deep); }
+  .req-raw, .req-match, .req-resume { margin-top:4px; font-size:12px; line-height:20px; color:var(--muted); }
+  .req-match b { color:#172033; font-weight:500; }
+  .req-resume { color:#8a97ad; }
+
+  .list { display:grid; }
+  .list-item { display:flex; align-items:center; gap:8px; padding:10px 0; border-top:1px solid var(--divider);
+               font-size:13px; color:var(--muted2); }
+  .list-item:first-child { border-top:0; }
+  .list-item .grow { flex:1; min-width:0; }
+  .list-empty { padding:10px 0; color:var(--muted); font-size:13px; }
+  .badge { padding:0 8px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .badge-ok { background:#f0fdf4; color:#15803d; }
+  .badge-no { background:#fff7f2; color:var(--brand-deep); }
+  .badge-gray { background:#edf0f4; color:var(--muted2); }
+  .tagchip { display:inline-block; margin:2px 4px 2px 0; padding:0 8px; border-radius:10px;
+             background:var(--brand-tint); color:var(--brand-deep); font-size:12px; }
+  .attach { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px dashed var(--divider); }
+  .attach:first-child { border-top:0; }
+  .attach .grow { flex:1; font-size:13px; color:var(--muted2); }
+
+  .empty-page { display:grid; place-items:center; min-height:60vh; text-align:center; }
+  .empty-page h2 { margin:0 0 6px; font-size:18px; }
+  .empty-page p { margin:0 0 16px; color:var(--desc); font-size:13px; }
+
+  .modal { position:fixed; inset:0; background:rgba(23,32,51,.35); display:grid; place-items:center; z-index:50; }
+  .modal-card { width:min(680px, 92vw); background:#fff; border-radius:10px; box-shadow:0 12px 40px rgba(23,32,51,.18); }
+  .modal-head { padding:16px 20px; border-bottom:1px solid var(--line); font-weight:600; }
+  .modal-body { padding:20px; display:grid; gap:10px; }
+  .modal-foot { padding:12px 20px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); max-width:80vw;
+           padding:8px 16px; border-radius:20px; background:#172033; color:#fff; font-size:13px;
+           opacity:0; transition:opacity .25s; pointer-events:none; }
+  .toast.on { opacity:1; }
+  .hidden { display:none !important; }
+
+  @media (max-width: 980px) {
+    .app { flex-direction:column; }
+    .sider { position:static; width:100%; flex:0 0 auto; height:auto; border-right:0; border-bottom:1px solid var(--line); }
+    .tasks { max-height:220px; }
+    .content { padding:16px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body><div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#fff4cc;padding:12px 18px;font:14px sans-serif">原始界面结构快照 · 示例岗位 · 后端已断开，不能生成或保存真实内容；可切换四个步骤浏览。</div><style>body{padding-top:46px} .sider{top:46px!important}</style>
+<div class="app">
+  <aside class="sider">
+    <div class="brand"><span class="brand-mark">求</span><span class="brand-name">求职中台</span></div>
+    <div class="sider-body">
+      <div class="new-task"><button class="btn btn-primary" id="btnNewTask">＋ 新建任务</button></div>
+      <div class="tasks">
+        <div class="tasks-group">我的任务</div>
+        <div id="taskList"></div>
+      </div>
+      <div class="sider-foot">
+        <button class="foot-item" data-page="p1">数据与报告</button>
+        <button class="foot-item" data-page="p2">简历库</button>
+        <button class="foot-item" data-page="p3">面试刷题</button>
+        <div class="status"><span class="dot" id="dot"></span><span id="mode">界面浏览模式</span></div>
+        <div class="status" id="datastate" style="margin-top:2px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">求职中台 / <b id="crumb">任务</b></div>
+      <span class="tag hidden" id="taskTag"></span>
+    </header>
+
+    <div class="content">
+      <div id="emptyState" class="empty-page hidden">
+        <div>
+          <h2>还没有任务</h2>
+          <p>一个岗位 = 一个任务。新建后按 1→4 步走：打招呼 → 改简历 → 面试 → 复盘。<br>
+             也可以直接把 <b>JD 截图 ⌘V 粘到这一页</b>，会自动建任务。</p>
+          <button class="btn btn-primary" id="btnNewTask2">＋ 新建任务</button>
+        </div>
+      </div>
+
+      <div id="taskView">
+        <div class="page-header" style="margin-bottom:14px">
+          <div class="page-heading">
+            <h2 id="taskTitle">示例岗位 · 产品经理</h2>
+            <div class="page-desc" id="taskTags"></div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-sm" id="btnEditTask">编辑信息</button>
+            <button class="btn btn-sm" id="btnDelTask">删除任务</button>
+          </div>
+        </div>
+
+        <div class="stepper" style="margin-bottom:16px">
+          <button class="step on" data-step="1"><em>1</em>打招呼</button>
+          <button class="step" data-step="2"><em>2</em>改简历</button>
+          <button class="step" data-step="3"><em>3</em>面试</button>
+          <button class="step" data-step="4"><em>4</em>复盘</button>
+        </div>
+
+        <div id="step-1">
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>岗位 JD</strong><span>后面三步都基于这份 JD</span></div>
+              <div class="row">
+                <input type="file" id="imgfile" accept="image/*" hidden>
+                <button class="btn btn-sm" id="pickimg">图片识别</button>
+                <button class="btn btn-sm" id="fetchurl">读取链接</button>
+              </div>
+            </div>
+            <div class="surface-body">
+              <textarea id="jd"></textarea>
+              <div class="row-between" style="margin-top:8px">
+                <span class="hint" id="ocrHint"></span>
+                <button class="btn btn-sm" id="btnSaveJd">保存 JD</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>JD 关键要求</strong><span>先看清对方要什么，再对着经历写；按重要程度排</span></div>
+              <div class="row">
+                <span class="hint" id="reqHint"></span>
+                <button class="btn btn-sm" id="btnAnalyze">分析 JD</button>
+              </div>
+            </div>
+            <div class="surface-body">
+              <div class="req-list" id="reqList">
+                <div class="list-empty">还没分析。点「分析 JD」，或直接生成话术。</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>生成打招呼</strong><span>满意后点「追踪本次投递」才入库</span></div>
+              <div class="row">
+                <span class="hint" id="learnHint"></span>
+                <button class="btn btn-primary" id="gen">生成话术</button>
+              </div>
+            </div>
+            <div class="surface-body hidden" id="result">
+              <div class="result-block">
+                <div class="result-head"><h3>首条</h3><button class="btn btn-sm" data-copy="first">复制</button></div>
+                <div class="result-text" id="first"></div>
+              </div>
+              <div class="result-block">
+                <div class="result-head"><h3>第二段</h3><button class="btn btn-sm" data-copy="second">复制</button></div>
+                <div class="result-text" id="second"></div>
+              </div>
+              <div class="meta" id="meta"></div>
+              <div id="fitBox" class="hidden" style="margin-top:10px"></div>
+              <div class="result-block">
+                <div class="row-between">
+                  <div class="row">
+                    <button class="btn btn-sm" data-q="短一点">短一点</button>
+                    <button class="btn btn-sm" data-q="换个方向">换个方向</button>
+                    <button class="btn btn-sm" data-q="重写一版">重写一版</button>
+                  </div>
+                  <div class="row">
+                    <span class="hint" id="trackState">临时数据，未入库</span>
+                    <button class="btn btn-primary" id="save">追踪本次投递</button>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:8px">
+                  <input id="msg" placeholder="或者自己写：开头别用「您好」…" style="flex:1">
+                  <button class="btn" id="send">发送</button>
+                </div>
+                <div class="hint" id="fbStatus" style="margin-top:6px"></div>
+                <div class="list" id="log"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="surface">
+            <div class="surface-toolbar">
+              <div><strong>本任务的投递</strong><span>追踪过的会出现在这里</span></div>
+              <button class="btn btn-sm" id="btnNext2">下一步：改简历 →</button>
+            </div>
+            <div class="surface-body"><div class="list" id="taskApps"></div></div>
+          </section>
+        </div>
+
+        <div id="step-2" class="hidden">
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>按 JD 重写简历</strong><span id="resumeFor">直接生成可复制的版本，不是建议</span></div>
+              <div class="row">
+                <span class="hint" id="resumeVersion"></span>
+                <button class="btn btn-sm btn-primary" id="resumeBtn">生成简历</button>
+                <button class="btn btn-sm" id="btnNext3">下一步：面试 →</button>
+              </div>
+            </div>
+            <div class="surface-body">
+              <div id="resumeList"><div class="list-empty">点「生成简历」：它会从你的简历里挑出
+                最该改的几句，逐句给替换版本。</div></div>
+              <div id="resumeKeep" class="hidden" style="margin-top:14px">
+                <div class="hint" style="margin-bottom:4px">这些写得好，不要动</div>
+                <div class="list" id="resumeKeepList"></div>
+              </div>
+              <div id="resumeGaps" class="hidden" style="margin-top:14px">
+                <div class="hint" style="margin-bottom:4px">JD 要但简历里确实没有（这些不用写进简历，面试补）</div>
+                <div class="list" id="resumeGapList"></div>
+              </div>
+              <div class="row-between" style="margin-top:10px">
+                <span class="hint" id="resumeHint"></span>
+                <div class="row">
+                  <button class="btn btn-sm" id="copyAllRewrites">复制全部改写</button>
+                  <button class="btn btn-sm" id="resumeAdviceBtn">只看对照建议</button>
+                </div>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <input id="resumeFb" placeholder="告诉她怎么改：项目经历只留两个、把 19 个业务方提前、概述再短一点…" style="flex:1">
+                <button class="btn" id="resumeSend">发送</button>
+              </div>
+              <div class="row" style="margin-top:8px;gap:6px">
+                <button class="btn btn-sm" data-rq="项目经历只留两个最贴岗的">项目只留两个</button>
+                <button class="btn btn-sm" data-rq="每条要点压到一行，删掉过程描述">要点压到一行</button>
+                <button class="btn btn-sm" data-rq="概述和核心能力再对齐一遍 JD 关键词">对齐 JD 关键词</button>
+                <button class="btn btn-sm" data-rq="整体压到一页，不超过 1200 字">压到一页</button>
+              </div>
+              <div class="hint" id="resumeStatus" style="margin-top:8px"></div>
+              <div class="list" id="resumeLog"></div>
+            </div>
+          </section>
+
+          <section class="surface">
+            <div class="surface-toolbar">
+              <div><strong>对照建议</strong><span>优势、风险点、缺口 —— 不改正文</span></div>
+            </div>
+            <div class="surface-body"><pre class="out" id="resumeOut"></pre></div>
+          </section>
+        </div>
+
+        <div id="step-3" class="hidden">
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>面试辅导</strong><span>预测问题 + 答题要点</span></div>
+              <div class="row">
+                <button class="btn btn-sm" id="prepBtn">生成建议</button>
+                <button class="btn btn-sm" id="btnNext4">下一步：复盘 →</button>
+              </div>
+            </div>
+            <div class="surface-body"><pre class="out" id="prepOut"></pre></div>
+          </section>
+
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>自我介绍</strong><span id="introFor">75 秒 / 45 秒 / 30 秒三版，按这个岗位写</span></div>
+              <div class="row">
+                <span class="hint" id="introHint"></span>
+                <button class="btn btn-sm btn-primary" id="btnSelfIntro">生成自我介绍</button>
+              </div>
+            </div>
+            <div class="surface-body"><pre class="out" id="introOut"></pre></div>
+          </section>
+
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>写入面试日程</strong><span>飞书已登录直接写，否则生成日历文件</span></div>
+            </div>
+            <div class="surface-body">
+              <div class="grid-3" style="margin-bottom:8px">
+                <input id="calDate" placeholder="日期 2026-11-20">
+                <input id="calTime" placeholder="时间 15:00">
+                <button class="btn" id="btnCalendar">写入日程</button>
+              </div>
+              <div class="hint" id="calHint"></div>
+            </div>
+          </section>
+
+          <section class="surface">
+            <div class="surface-toolbar">
+              <div><strong>记录这次面试</strong><span>面完记一笔，第 4 步用它复盘</span></div>
+              <button class="btn btn-sm" id="btnNewIv">新建面试记录</button>
+            </div>
+            <div class="surface-body">
+              <div class="grid-3" style="margin-bottom:10px">
+                <input id="ivRound" placeholder="轮次（一面 / 二面 / HR 面）">
+                <input id="ivDate" placeholder="日期 2026-11-20">
+                <select id="ivResult">
+                  <option value="not_interviewed">未面试</option>
+                  <option value="fail1">一面挂</option>
+                  <option value="fail2">二面挂</option>
+                  <option value="fail3">三面挂</option>
+                  <option value="passed">面试通过</option>
+                </select>
+              </div>
+              <textarea id="ivNotes" placeholder="面试问了什么、你怎么答的、哪里卡住了…"></textarea>
+              <div class="row-between" style="margin-top:8px">
+                <span class="hint" id="ivHint"></span>
+                <button class="btn btn-sm" id="btnSaveIv">保存记录</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="step-4" class="hidden">
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>本任务的面试</strong><span>点「载入」放进复盘区</span></div>
+              <button class="btn btn-sm" id="refreshIv">刷新</button>
+            </div>
+            <div class="surface-body"><div class="list" id="ivList"></div></div>
+          </section>
+
+          <section class="surface" style="margin-bottom:16px">
+            <div class="surface-toolbar">
+              <div><strong>面试录音 → 转文字</strong><span>支持 m4a / mp3 / wav，长录音自动分段</span></div>
+              <div class="row">
+                <input type="file" id="audioFile" hidden accept="audio/*,.m4a,.mp3,.wav,.aac,.amr">
+                <button class="btn btn-sm btn-primary" id="btnAnalyzeAudio">上传录音，直接分析</button>
+                <button class="btn btn-sm" id="btnAudio">只转文字</button>
+              </div>
+            </div>
+            <div class="surface-body">
+              <div class="hint" id="asrHint" style="margin-bottom:8px">选「上传录音，直接分析」会一步做完转写和诊断</div>
+              <textarea id="transcript" placeholder="转写结果会出现在这里，也可以直接粘贴/修改" style="min-height:150px"></textarea>
+            </div>
+          </section>
+
+          <section class="surface">
+            <div class="surface-toolbar">
+              <div><strong>面试诊断</strong><span id="ivFor">还没有选面试</span></div>
+              <div class="row">
+                <button class="btn btn-sm btn-primary" id="btnDiagnose">诊断面试表现</button>
+                <button class="btn btn-sm" id="btnToObsidian">写入 Obsidian</button>
+              </div>
+            </div>
+            <div class="surface-body">
+              <div id="attachList"></div>
+              <div class="row" style="margin-top:8px">
+                <input type="file" id="attachFile" hidden accept=".txt,.md,.pdf,.m4a,.mp3,.wav">
+                <button class="btn btn-sm" id="btnAddAttach">＋ 添加材料（最多 4 份）</button>
+                <button class="btn btn-sm" id="btnReviewOne">生成复盘</button>
+              </div>
+              <div id="diagBox" class="hidden" style="margin-top:14px">
+                <div class="verdict" id="diagVerdict"></div>
+                <div class="dims" id="diagDims" style="margin-top:14px"></div>
+                <div style="margin-top:14px">
+                  <div class="hint" style="margin-bottom:4px">跨题共性（比单题得失更能说明问题）</div>
+                  <div id="diagPatterns"></div>
+                </div>
+                <div style="margin-top:14px">
+                  <div class="hint" style="margin-bottom:4px">面试官在考什么 / 担心什么</div>
+                  <div id="diagFocus"></div>
+                </div>
+                <div style="margin-top:14px">
+                  <div class="hint" style="margin-bottom:4px">下次面试前必做</div>
+                  <div id="diagActions"></div>
+                </div>
+              </div>
+
+              <div id="answerBox" class="hidden" style="margin-top:18px">
+                <div class="row-between" style="margin-bottom:4px">
+                  <strong style="font-size:14px">标准回答 <em id="ansCount" style="font-style:normal;color:var(--muted);font-weight:400"></em></strong>
+                  <span class="hint">照着说就行；数字全部来自事实库，来源标在下面</span>
+                </div>
+                <div class="list" id="answerList"></div>
+              </div>
+
+              <pre class="out" id="oneOut" style="margin-top:12px"></pre>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="page-p1" class="hidden">
+        <div class="page-header" style="margin-bottom:16px">
+          <div class="page-heading"><h2>数据与报告</h2>
+            <div class="page-desc">看投递转化，按时间段生成阶段性复盘。</div></div>
+        </div>
+        <section class="surface" style="margin-bottom:16px">
+          <div class="surface-body">
+            <div class="grid-4">
+              <div class="metric"><span>投递</span><strong id="mTotal">0</strong></div>
+              <div class="metric"><span>有回复</span><strong id="mReplied">0</strong></div>
+              <div class="metric"><span>约面试</span><strong id="mInterview">0</strong></div>
+              <div class="metric"><span>回复率</span><strong id="mRate">0%</strong></div>
+            </div>
+          </div>
+        </section>
+        <section class="surface" style="margin-bottom:16px">
+          <div class="surface-toolbar">
+            <div><strong>阶段性复盘</strong><span>选一个时间段</span></div>
+            <button class="btn btn-sm btn-primary" id="btnPeriod">生成复盘</button>
+          </div>
+          <div class="surface-body">
+            <div class="grid-2" style="margin-bottom:10px">
+              <input id="periodStart" placeholder="开始日期 2026-11-01">
+              <input id="periodEnd" placeholder="结束日期 2026-11-30">
+            </div>
+            <pre class="out" id="periodOut"></pre>
+          </div>
+        </section>
+        <section class="surface" style="margin-bottom:16px">
+          <div class="surface-toolbar">
+            <div><strong>全部投递记录</strong><span>按状态标注，用来判断哪种写法更容易被回</span></div>
+            <button class="btn btn-sm" id="btnRecords">刷新</button>
+          </div>
+          <div class="surface-body">
+            <div class="list" id="recList"></div>
+            <div class="hint" id="insight" style="margin-top:10px"></div>
+          </div>
+        </section>
+
+        <section class="surface">
+          <div class="surface-toolbar">
+            <div><strong>历史报告</strong><span>每次复盘都会存档</span></div>
+            <button class="btn btn-sm" id="btnReports">刷新</button>
+          </div>
+          <div class="surface-body">
+            <div class="list" id="reportList"></div>
+            <pre class="out" id="reportOut" style="margin-top:12px"></pre>
+          </div>
+        </section>
+      </div>
+
+      <div id="page-p3" class="hidden">
+        <div class="page-header" style="margin-bottom:16px">
+          <div class="page-heading"><h2>面试刷题</h2>
+            <div class="page-desc">项目库里的问题随机抽，先自己讲一遍，再点开看要点。</div></div>
+          <div class="page-actions">
+            <button class="btn" id="btnDraw">抽一题</button>
+            <button class="btn btn-primary" id="btnReveal">显示答案</button>
+          </div>
+        </div>
+        <section class="surface" style="margin-bottom:16px">
+          <div class="surface-toolbar">
+            <div><strong id="qProject">—</strong><span id="qCount">—</span></div>
+            <select id="qFilter" style="width:160px"><option value="">全部项目</option></select>
+          </div>
+          <div class="surface-body">
+            <div style="font-size:16px;line-height:26px;font-weight:600" id="qText">点右上角「抽一题」开始。</div>
+            <div id="qAnswer" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--divider)">
+              <div style="font-size:13px;line-height:24px;white-space:pre-wrap" id="qAnswerText"></div>
+              <div class="hint" id="qFlag" style="margin-top:10px"></div>
+              <div class="row" style="margin-top:14px">
+                <button class="btn btn-sm" id="btnAgain">没讲清，再来一遍</button>
+                <button class="btn btn-sm btn-primary" id="btnGot">记住了，下一题</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="hint" id="qStats"></div>
+      </div>
+
+      <div id="page-p2" class="hidden">
+        <div class="page-header" style="margin-bottom:16px">
+          <div class="page-heading"><h2>简历库</h2>
+            <div class="page-desc">存一份简历，第 2 步（改简历）会用它对照 JD。</div></div>
+        </div>
+        <section class="surface">
+          <div class="surface-toolbar">
+            <div><strong>我的简历</strong><span id="resumeMeta">还没有保存</span></div>
+            <div class="row">
+              <input type="file" id="resumeFile" accept=".txt,.md,.pdf,.docx" hidden>
+              <button class="btn btn-sm" id="pickResume">上传 PDF / Word / txt</button>
+              <button class="btn btn-sm btn-primary" id="saveResume">保存</button>
+            </div>
+          </div>
+          <div class="surface-body">
+            <textarea id="resumeText" style="min-height:220px" placeholder="把简历全文粘进来"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal hidden" id="taskModal">
+  <div class="modal-card">
+    <div class="modal-head" id="modalTitle">新建任务</div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <input id="mCompany" placeholder="公司名，如 星野科技">
+        <input id="mTitle" placeholder="岗位，如 AI 产品经理">
+      </div>
+      <div class="hint" id="mHint"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn btn-primary" id="mSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[id^="step-"]').forEach(p=>p.classList.toggle('hidden',p.id!=='step-'+b.dataset.step));document.querySelectorAll('[data-step]').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('button:not([data-step])').forEach(b=>{b.disabled=true;b.title='界面快照不连接后端'});
+</script></body>
+</html>

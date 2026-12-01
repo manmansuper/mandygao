@@ -1,0 +1,17 @@
+{
+  "scope": "Offline unit tests in an isolated code copy; no real model or production backend validation",
+  "result": "PASS",
+  "tests": 27,
+  "suites": [
+    "Agent loop / tool guardrails / statistics",
+    "Offline conversational editing",
+    "Rule-based JD matching"
+  ],
+  "excluded": [
+    "API credentials",
+    "original databases",
+    "recordings",
+    "application logs"
+  ],
+  "output": "test_allows_platform_19 (test_agent.TestGuards) ... ok\ntest_blocks_300pct (test_agent.TestGuards) ... ok\ntest_blocks_koc_online (test_agent.TestGuards) ... ok\ntest_unknown_number_is_warn_only (test_agent.TestGuards) ... ok\ntest_full_loop (test_agent.TestLoop) ... ok\ntest_max_steps_stops (test_agent.TestLoop) ... ok\ntest_rate_math (test_agent.TestStats) ... ok\ntest_cannot_save_after_failed_check (test_agent.TestToolGuardrail) ... ok\ntest_cannot_save_without_check (test_agent.TestToolGuardrail) ... ok\ntest_save_after_pass (test_agent.TestToolGuardrail) ... ok\ntest_accept_refuses_bad_content (test_chat.TestChatOffline) ... ok\ntest_accept_saves_and_logs (test_chat.TestChatOffline) ... ok\ntest_free_text_without_key_gives_hint (test_chat.TestChatOffline) ... ok\ntest_manual_company_title_override (test_chat.TestChatOffline) ... ok\ntest_second_jd_resets_state (test_chat.TestChatOffline) ... ok\ntest_shorten_keeps_evidence (test_chat.TestChatOffline) ... ok\ntest_start (test_chat.TestChatOffline) ... ok\ntest_switch_direction (test_chat.TestChatOffline) ... ok\ntest_architecture_keyword_not_false_positive (test_match.TestScoring)\n「熟悉 Transformer 架构」不能被算成平台架构命中。 ... ok\ntest_bad_fit_reports_missing_ml (test_match.TestScoring) ... ok\ntest_bad_fit_scores_low (test_match.TestScoring) ... ok\ntest_each_capability_counted_once (test_match.TestScoring) ... ok\ntest_empty_jd_does_not_crash (test_match.TestScoring) ... ok\ntest_good_fit_scores_high (test_match.TestScoring) ... ok\ntest_header_lines_ignored (test_match.TestScoring) ... ok\ntest_project_fit (test_match.TestScoring) ... ok\ntest_years_gap_penalised (test_match.TestScoring) ... ok\n\n----------------------------------------------------------------------\nRan 27 tests in 0.079s\n\nOK\n"
+}

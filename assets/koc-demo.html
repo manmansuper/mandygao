@@ -1,0 +1,1684 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KOCaliber 达人筛选与效果跟踪">
+  <title>KOCaliber · 达人筛选与效果跟踪</title>
+  <style>
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f5f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { min-width: 0; min-height: 100%; margin: 0; }
+body { overflow-x: hidden; background: #f5f6f8; }
+button, input, textarea, select { font: inherit; }
+
+.app-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #53627a;
+}
+
+.app-layout { min-height: 100vh; }
+.app-sider {
+  position: sticky !important;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  border-right: 1px solid #dfe5ee;
+}
+
+.brand {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid #dfe5ee;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #fff;
+  background: #c2410c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.brand-name { overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; }
+.ant-layout-sider-collapsed .brand { justify-content: center; padding-inline: 0; }
+.ant-layout-sider-collapsed .brand-name { display: none; }
+.app-menu { padding: 12px 8px; border-inline-end: 0 !important; }
+.app-menu .ant-menu-title-content { font-size: 15px; }
+.app-menu .ant-menu-item-icon, .app-menu .anticon { font-size: 16px !important; }
+.app-menu .ant-menu-item-group-title { font-size: 13px; }
+.ant-layout-sider-collapsed .ant-menu-item-group-title { display: none; }
+.sider-footer { position: absolute; inset: auto 0 0; padding: 16px; border-top: 1px solid #dfe5ee; }
+.sider-footer-copy { min-width: 0; }
+.sider-footer-copy strong, .sider-footer-copy span { display: block; }
+.sider-footer-copy span { color: #718096; font-size: 12px; }
+.user-avatar { background: #fff1e8 !important; color: #9a3412 !important; font-size: 11px !important; font-weight: 700; }
+.ant-layout-sider-collapsed .sider-footer-copy { display: none; }
+.app-main { min-width: 0; }
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #dfe5ee;
+}
+.app-header .ant-breadcrumb { min-width: 0; overflow: hidden; }
+.app-header .ant-breadcrumb ol { flex-wrap: nowrap; }
+.app-header .ant-breadcrumb-link { white-space: nowrap; }
+.task-switcher { width: 280px; flex: 0 0 280px; }
+
+.page-content { min-width: 0; padding: 24px; }
+.page-stack { display: grid; gap: 16px; }
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.page-heading { min-width: 0; }
+.page-heading .ant-typography { margin: 0 !important; }
+.page-heading h3.ant-typography { font-size: 20px; line-height: 28px; }
+.page-description { display: block; max-width: 760px; margin-top: 2px; color: #5e6b82; font-size: 13px; line-height: 20px; }
+.page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.page-meta { margin-top: 6px; }
+
+.task-navigation {
+  min-width: 0;
+  padding: 0 16px;
+  border: 1px solid #dfe5ee;
+  border-radius: 8px;
+  background: #fff;
+}
+.task-navigation-context {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #edf0f4;
+}
+.task-navigation-context .ant-typography { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-navigation-context .ant-tag { flex: 0 0 auto; margin-inline-end: 0; }
+.task-navigation-tabs .ant-tabs-nav { margin: 0; }
+.task-navigation-tabs .ant-tabs-tab { min-height: 48px; padding-block: 12px; }
+.task-navigation-tabs .ant-tabs-content-holder { display: none; }
+.task-nav-label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.task-nav-label em {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #53627a;
+  background: #edf0f4;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 20px;
+}
+.task-navigation-tabs .ant-tabs-tab-active .task-nav-label em { color: #9a3412; background: #fff1e8; }
+.task-navigation-tabs .ant-tabs-tab-disabled .task-nav-label { cursor: not-allowed; }
+
+.content-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(288px, .65fr); gap: 16px; align-items: start; }
+.content-grid--task-config { grid-template-columns: 1fr; }
+.content-grid--binding { grid-template-columns: minmax(0, 1.55fr) minmax(264px, .45fr); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; border-top: 1px solid #dfe5ee; }
+.filter-section + .filter-section { margin-top: 8px; padding-top: 16px; border-top: 1px solid #edf0f4; }
+.filter-section-head { margin-bottom: 16px; }
+.filter-section-head strong, .filter-section-head span { display: block; }
+.filter-section-head span { margin-top: 2px; color: #718096; font-size: 12px; }
+.filter-section--advanced { margin-top: 0 !important; padding-top: 8px !important; border-top: 0 !important; }
+.filter-section--advanced[hidden] { display: none; }
+
+.surface {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dfe5ee;
+  border-radius: 8px;
+  background: #fff;
+}
+.surface-toolbar {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #dfe5ee;
+}
+.surface-toolbar-copy { min-width: 0; }
+.surface-toolbar-copy strong, .surface-toolbar-copy span { display: block; }
+.surface-toolbar-copy span { margin-top: 2px; color: #718096; font-size: 12px; }
+.surface-body { padding: 16px; }
+.surface .ant-table-wrapper, .table-surface .ant-table-wrapper { min-width: 0; }
+.table-surface { overflow: hidden; border: 1px solid #dfe5ee; border-radius: 8px; background: #fff; }
+.table-surface .ant-table-container { border-radius: 8px; }
+.table-surface .ant-table-cell { vertical-align: middle; }
+.table-primary { font-weight: 700; }
+.table-secondary { display: block; margin-top: 2px; color: #718096; font-size: 12px; }
+.record-actions { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+.task-status-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.detail-cell { min-width: 0; padding: 16px; border: 1px solid #e7ebf1; border-radius: 6px; background: #f8f9fb; }
+.detail-cell span, .detail-cell strong { display: block; }
+.detail-cell span { color: #718096; font-size: 12px; }
+.detail-cell strong { margin-top: 8px; overflow-wrap: anywhere; }
+
+.filter-bar { display: grid; grid-template-columns: minmax(220px, 1fr) 180px 180px; gap: 8px; padding: 16px; border: 1px solid #dfe5ee; border-radius: 8px; background: #fff; }
+.library-filter-bar { display: grid; grid-template-columns: minmax(280px, 1fr) repeat(3, 160px); gap: 8px; padding: 16px; border: 1px solid #dfe5ee; border-radius: 8px; background: #fff; }
+.library-profile-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.library-profile-head .ant-typography { margin: 0 !important; }
+.library-source-summary { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 8px; }
+.library-source-summary > div { min-width: 0; padding: 12px; border: 1px solid #e7ebf1; border-radius: 6px; background: #f8f9fb; }
+.library-source-summary span, .library-source-summary strong { display: block; }
+.library-source-summary span { color: #718096; font-size: 12px; }
+.library-source-summary strong { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.candidate-row--confirmed > .ant-table-cell { background: #f3faf5 !important; }
+.candidate-row--confirmed:hover > .ant-table-cell { background: #edf8f0 !important; }
+.selection-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.selection-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #edc6b5; border-radius: 8px; background: #fff7f2; }
+
+.binding-entry-row { display: grid; grid-template-columns: 220px minmax(240px, 1fr) auto; gap: 8px; align-items: start; padding: 16px; border: 1px solid #e7ebf1; border-radius: 6px; background: #f8f9fb; }
+.binding-entry-row + .binding-entry-row { margin-top: 8px; }
+.binding-entry-row .ant-form-item { margin-bottom: 0; }
+.binding-entry-actions { display: flex; gap: 8px; padding-top: 30px; }
+.bound-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid #dfe5ee; }
+.bound-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.plan-list { display: grid; gap: 8px; }
+.plan-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px; border-radius: 6px; background: #f8f9fb; }
+.plan-item strong, .plan-item span { display: block; }
+.plan-item span { margin-top: 2px; color: #718096; font-size: 12px; }
+
+.tracking-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.tracking-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.tracking-sync-line { display: flex; justify-content: space-between; gap: 8px; color: #718096; font-size: 12px; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.metric-card .ant-card-body { padding: 16px; }
+.metric-label { color: #718096; font-size: 12px; }
+.metric-value { display: block; margin-top: 8px; color: #172033; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.metric-foot { display: block; margin-top: 8px; color: #718096; font-size: 12px; }
+.tracking-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 16px; }
+.tracking-chart { display: grid; gap: 8px; }
+.tracking-chart-empty { min-height: 232px; display: grid; place-items: center; }
+.tracking-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; color: #53627a; font-size: 12px; }
+.tracking-chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tracking-legend-line { width: 24px; height: 0; border-top: 3px solid; }
+.tracking-legend-line--views { border-color: #c2410c; }
+.tracking-legend-line--engagement { border-color: #1d4ed8; border-top-style: dashed; }
+.tracking-chart-scroll { width: 100%; overflow-x: auto; }
+.tracking-trend-svg { display: block; min-width: 560px; width: 100%; height: auto; }
+.tracking-chart-gridline { stroke: #dfe5ee; stroke-width: 1; }
+.tracking-chart-axis { stroke: #edf0f4; stroke-width: 1; }
+.tracking-chart-line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tracking-chart-line--views { stroke: #c2410c; }
+.tracking-chart-line--engagement { stroke: #1d4ed8; stroke-dasharray: 8 6; }
+.tracking-chart-point { stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.tracking-chart-point--views { fill: #c2410c; }
+.tracking-chart-point--engagement { fill: #1d4ed8; }
+.tracking-chart-value { font-size: 12px; font-weight: 700; }
+.tracking-chart-value--views { fill: #9a3412; }
+.tracking-chart-value--engagement { fill: #1d4ed8; }
+.tracking-chart-label { fill: #53627a; font-size: 12px; font-weight: 700; }
+.tracking-chart-note { font-size: 12px; }
+.alert-list { display: grid; gap: 8px; }
+.alert-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; background: #f8f9fb; }
+.voice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.tracking-voice-content { display: grid; grid-template-columns: minmax(320px, .8fr) minmax(0, 1.2fr); gap: 16px; }
+.tracking-word-cloud { display: block; width: 100%; min-height: 260px; overflow: visible; }
+.tracking-word-cloud--compact { min-height: 176px; max-height: 190px; }
+.tracking-word { font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; dominant-baseline: middle; cursor: default; transition: opacity .16s ease; }
+.tracking-word:hover { opacity: .72; }
+.tracking-word--1 { font-size: 15px; font-weight: 500; }
+.tracking-word--2 { font-size: 19px; font-weight: 600; }
+.tracking-word--3 { font-size: 25px; font-weight: 700; }
+.tracking-word--4 { font-size: 34px; font-weight: 700; }
+.tracking-word--tone-0 { fill: #172033; }
+.tracking-word--tone-1 { fill: #c2410c; }
+.tracking-word--tone-2 { fill: #1d4ed8; }
+.tracking-word--tone-3 { fill: #53627a; }
+.comment-list { display: grid; gap: 8px; }
+.comment-row { padding: 16px; border-left: 3px solid #c8d2e1; border-radius: 0 6px 6px 0; background: #f8f9fb; }
+.comment-row[data-sentiment="positive"] { border-left-color: #15803d; }
+.comment-row[data-sentiment="negative"] { border-left-color: #b91c1c; }
+
+.batch-inputs { display: grid; gap: 16px; }
+.batch-upload-box { display: flex; align-items: center; gap: 8px; padding: 16px; border: 1px dashed #c8d2e1; border-radius: 6px; background: #f8f9fb; }
+.batch-preview { margin-top: 16px; }
+.drawer-stack { display: grid; gap: 16px; }
+.quick-bind-panel { display: grid; gap: 16px; }
+.quick-bind-creator { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px; border: 1px solid #e7ebf1; border-radius: 8px; background: #f8f9fb; }
+.quick-bind-creator strong, .quick-bind-creator span { display: block; }
+.quick-bind-creator span { margin-top: 2px; color: #718096; font-size: 12px; }
+.quick-bind-creator .ant-tag { margin-inline-end: 0; }
+.quick-bind-list { display: grid; gap: 8px; }
+.quick-bind-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.quick-bind-row .ant-form-item { margin-bottom: 0; }
+.quick-bind-remove { margin-top: 30px; }
+.quick-bind-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+.ant-btn:focus-visible,
+.ant-input:focus-visible,
+.ant-select-selector:focus-visible,
+.ant-menu-item:focus-visible,
+.ant-tabs-tab-btn:focus-visible {
+  outline: 3px solid rgba(194, 65, 12, .26) !important;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .content-grid, .content-grid--binding, .tracking-grid, .tracking-voice-content { grid-template-columns: 1fr; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .library-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .app-header { padding-inline: 16px; }
+  .page-content { padding: 16px; }
+  .page-header, .tracking-toolbar { display: grid; }
+  .page-actions, .tracking-controls { justify-content: flex-start; }
+  .task-switcher { width: 240px; flex-basis: 240px; }
+  .binding-entry-row { grid-template-columns: 1fr; }
+  .binding-entry-actions { padding-top: 0; }
+}
+
+@media (max-width: 720px) {
+  .app-header { height: auto; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
+  .app-header .ant-breadcrumb { width: 100%; }
+  .task-switcher { width: 100%; flex: 1 1 100%; }
+  .page-content { padding: 16px; }
+  .page-actions, .tracking-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .page-actions .ant-btn, .tracking-controls .ant-btn, .tracking-controls .ant-select { width: 100%; }
+  .form-grid, .detail-grid, .filter-bar, .library-filter-bar, .metric-grid, .voice-grid { grid-template-columns: 1fr; }
+  .task-navigation { padding-inline: 12px; overflow: hidden; }
+  .task-navigation-tabs .ant-tabs-nav-wrap { overflow-x: auto; }
+  .selection-bar { align-items: stretch; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="root"><div class="app-loading">正在加载工作台…</div></div>
+  <noscript>此页面需要启用 JavaScript。</noscript>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.13/dayjs.min.js"></script>
+  <script src="https://unpkg.com/antd@5.27.6/dist/antd.min.js"></script>
+  <script src="https://unpkg.com/@ant-design/icons@5.6.1/dist/index.umd.min.js"></script>
+  <script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+  <script>
+(() => {
+  const { useEffect, useMemo, useState } = React;
+  const html = htm.bind(React.createElement);
+  const {
+    App: AntApp, Avatar, Breadcrumb, Button, Card, ConfigProvider, Drawer, Empty,
+    Form, Input, InputNumber, Layout, Menu, Modal, Progress, Select, Skeleton,
+    Space, Table, Tabs, Tag, Typography, Upload
+  } = antd;
+  const { Header, Content, Sider } = Layout;
+  const { Title, Text, Paragraph } = Typography;
+  const {
+    ArrowLeftOutlined, BarChartOutlined, CheckCircleOutlined, CloseOutlined,
+    ExportOutlined, FileTextOutlined, FilterOutlined, HistoryOutlined, LinkOutlined,
+    MenuFoldOutlined, MenuUnfoldOutlined, PlusOutlined, ReloadOutlined,
+    SearchOutlined, SettingOutlined, SyncOutlined, TeamOutlined, UploadOutlined
+  } = icons;
+
+  const BRAND = '#c2410c';
+  const AUTO_ARCHIVE_DAYS = 60;
+  const AUTO_ARCHIVE_MS = AUTO_ARCHIVE_DAYS * 24 * 60 * 60 * 1000;
+  const currentUser = { name: 'Alex Chen', role: 'KOC 运营', initials: 'AC' };
+  const theme = {
+    token: {
+      colorPrimary: BRAND,
+      colorSuccess: '#15803d',
+      colorWarning: '#d97706',
+      colorError: '#b91c1c',
+      colorInfo: '#1d4ed8',
+      colorText: '#172033',
+      colorTextSecondary: '#53627a',
+      colorBgLayout: '#f5f6f8',
+      colorBorder: '#dfe5ee',
+      borderRadius: 8,
+      borderRadiusLG: 8,
+      borderRadiusSM: 6,
+      controlHeight: 40,
+      controlHeightSM: 32,
+      fontFamily: 'Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+      fontSize: 14,
+      lineHeight: 1.5,
+      boxShadow: 'none',
+      boxShadowSecondary: '0 8px 24px rgba(15, 23, 42, .12)',
+      motion: false
+    },
+    components: {
+      Layout: { headerBg: '#ffffff', siderBg: '#ffffff', bodyBg: '#f5f6f8' },
+      Menu: {
+        itemBg: '#ffffff', itemColor: '#53627a', itemHeight: 40,
+        itemBorderRadius: 6, itemSelectedBg: '#fff1e8', itemSelectedColor: '#9a3412'
+      },
+      Button: { borderRadius: 6, primaryShadow: 'none', defaultShadow: 'none' },
+      Card: { borderRadiusLG: 8, headerHeight: 48, bodyPadding: 16, headerFontSize: 15 },
+      Table: {
+        headerBg: '#f7f8fa', headerColor: '#53627a', headerSplitColor: '#dfe5ee',
+        cellPaddingBlock: 12, cellPaddingInline: 16, rowHoverBg: '#fafbfc'
+      },
+      Form: { itemMarginBottom: 16 },
+      Modal: { borderRadiusLG: 8 },
+      Drawer: { colorBgElevated: '#ffffff' },
+      Tabs: { itemSelectedColor: '#9a3412', inkBarColor: BRAND }
+    }
+  };
+
+  const initialTasks = [
+    { key: 'task-running', id: 'TASK-20260812-017', name: 'Infinix Hot 70｜Nigeria KOC 筛选', target: 50, status: 'running', candidates: null, goalMetric: 'views', goalValue: 20000, goalCheckpoint: 'D7', goalScope: 'total', platform: 'TikTok', market: 'NG', createdAt: '今天 10:24', publishedAt: '2026-08-12T02:24:00Z', agentId: 'AGT-2048' },
+    { key: 'task-complete', id: 'TASK-20260811-009', name: 'Hot 70 Nigeria Launch｜首轮筛选', target: 30, status: 'completed', candidates: 26, goalMetric: 'views', goalValue: 20000, goalCheckpoint: 'D7', goalScope: 'total', platform: 'TikTok', market: 'NG', createdAt: '昨天 18:42', publishedAt: '2026-08-11T10:42:00Z', agentId: 'AGT-2019' },
+    { key: 'task-archived', id: 'TASK-20260801-003', name: 'Infinix Note 50｜历史合作筛选', target: 20, status: 'archived', candidates: 18, goalMetric: 'engagement', goalValue: 1000, goalCheckpoint: 'D7', goalScope: 'total', platform: 'TikTok', market: 'NG', createdAt: '上周五', publishedAt: '2026-05-30T09:00:00Z', archivedAt: '2026-07-29T09:00:00Z', archivedBy: 'system', agentId: 'AGT-1982' },
+    { key: 'task-queued', id: 'TASK-20260812-018', name: 'Tecno Camon 30｜TikTok NG', target: 20, status: 'queued', candidates: null, goalMetric: 'views', goalValue: 20000, goalCheckpoint: 'D7', goalScope: 'total', platform: 'TikTok', market: 'NG', createdAt: '今天 10:36', publishedAt: '2026-08-12T02:36:00Z', agentId: 'AGT-2051' },
+    { key: 'task-failed', id: 'TASK-20260810-004', name: 'Oraimo OpenEar｜Instagram KE', target: 50, status: 'failed', candidates: null, goalMetric: 'views', goalValue: 20000, goalCheckpoint: 'D7', goalScope: 'total', platform: 'Instagram', market: 'KE', createdAt: '08-10 16:18', publishedAt: '2026-08-10T08:18:00Z', agentId: 'AGT-1988' }
+  ];
+
+  const getAutoArchiveAt = task => task?.publishedAt ? new Date(Date.parse(task.publishedAt) + AUTO_ARCHIVE_MS) : null;
+  const formatDateTime = value => value ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value)) : '任务发布后计时';
+
+  const candidates = [
+    { id: 'CREATOR-001', niche: '户外续航 / TikTok', platform: 'TikTok', market: 'NG', score: 92, reason: '续航、真实使用、年轻生活场景匹配', evidence: ['近 30 条内容里有 11 条涉及户外续航与通勤场景', '镜头语言偏真实记录，适合生活化表达', '平台表现稳定，适合作为主推候选'] },
+    { id: 'CREATOR-002', niche: '电量焦虑 / Instagram', platform: 'Instagram', market: 'NG', score: 89, reason: '高互动、内容结构清晰、品牌适配强', evidence: ['内容结构清晰，封面与标题可读性高', '历史作品经常出现设备与轻度测评主题', '适合中腰部扩散'] },
+    { id: 'CREATOR-003', niche: '街拍内容 / TikTok', platform: 'TikTok', market: 'NG', score: 86, reason: '场景感强，适合年轻受众传播', evidence: ['街拍与生活方式内容对年轻受众友好', '真实使用场景多，适合新品日常叙事', '语言风格与目标市场匹配'] },
+    { id: 'CREATOR-004', niche: '户外评测 / YouTube', platform: 'YouTube', market: 'NG', score: 83, reason: '长内容评测能力好，证据完整', evidence: ['能够完整说明产品卖点', '适合深度说明型内容', '证据链完整'] },
+    { id: 'CREATOR-005', niche: '生活方式 / TikTok', platform: 'TikTok', market: 'KE', score: 78, reason: '内容风格接近，但市场需要复核', evidence: ['内容风格对题', '可作为扩池候选', '需要进一步核对市场适配'] }
+  ];
+
+  const creatorProfiles = {
+    'CREATOR-001': { name: 'Chioma Tech', handle: '@chioma.tech', platform: 'TikTok', market: 'NG', followers: 48200, accountUrl: 'https://www.tiktok.com/@chioma.tech' },
+    'CREATOR-002': { name: 'Ada Hot Takes', handle: '@ada.hot', platform: 'Instagram', market: 'NG', followers: 36700, accountUrl: 'https://www.instagram.com/ada.hot/' },
+    'CREATOR-003': { name: 'Campus NG', handle: '@campus.ng', platform: 'TikTok', market: 'NG', followers: 29100, accountUrl: 'https://www.tiktok.com/@campus.ng' },
+    'CREATOR-004': { name: 'Naija Unboxed', handle: '@naija.unboxed', platform: 'YouTube', market: 'NG', followers: 53400, accountUrl: 'https://www.youtube.com/@naija.unboxed' },
+    'CREATOR-005': { name: 'Lagos Life', handle: '@lagos.life', platform: 'TikTok', market: 'KE', followers: 18800, accountUrl: 'https://www.tiktok.com/@lagos.life' }
+  };
+
+  const libraryCreators = [
+    { id: 'CREATOR-001', name: 'Chioma Tech', handle: '@chioma.tech', platform: 'TikTok', market: 'NG', category: '科技数码', followers: 48200, accountUrl: 'https://www.tiktok.com/@chioma.tech', contentCount: 7, brands: ['Infinix', 'itel'], sourceTask: 'Hot 70 Nigeria Launch', syncedAt: '2026-08-11', evaluationKey: 'recommend', evaluationTags: ['交付准时', '内容优质'], evaluationNote: '沟通顺畅，能够准确执行 Brief。', evaluatedBy: 'Alex Chen', evaluatedAt: '2026-08-12 18:20' },
+    { id: 'CREATOR-002', name: 'Ada Hot Takes', handle: '@ada.hot', platform: 'Instagram', market: 'NG', category: '生活方式', followers: 36700, accountUrl: 'https://www.instagram.com/ada.hot/', contentCount: 5, brands: ['Infinix', 'TECNO'], sourceTask: 'Hot 70 Nigeria Launch', syncedAt: '2026-08-10', evaluationKey: null, evaluationTags: [], evaluationNote: '', evaluatedBy: null, evaluatedAt: null },
+    { id: 'CREATOR-003', name: 'Naija Unboxed', handle: '@naija.unboxed', platform: 'YouTube', market: 'NG', category: '科技数码', followers: 53400, accountUrl: 'https://www.youtube.com/@naija.unboxed', contentCount: 3, brands: ['TECNO'], sourceTask: 'CAMON 30 Review', syncedAt: '2026-07-23', evaluationKey: 'recommend', evaluationTags: ['内容专业'], evaluationNote: '评测结构完整，适合长内容合作。', evaluatedBy: 'Alex Chen', evaluatedAt: '2026-07-30 15:10' },
+    { id: 'CREATOR-004', name: 'Campus NG', handle: '@campus.ng', platform: 'TikTok', market: 'NG', category: '校园生活', followers: 29100, accountUrl: 'https://www.tiktok.com/@campus.ng', contentCount: 4, brands: ['Infinix'], sourceTask: 'Back to School', syncedAt: '2026-06-18', evaluationKey: null, evaluationTags: [], evaluationNote: '', evaluatedBy: null, evaluatedAt: null },
+    { id: 'CREATOR-005', name: 'Lagos Life', handle: '@lagos.life', platform: 'TikTok', market: 'KE', category: '生活方式', followers: 18800, accountUrl: 'https://www.tiktok.com/@lagos.life', contentCount: 2, brands: ['oraimo'], sourceTask: 'OpenEar Lifestyle', syncedAt: '2026-05-09', evaluationKey: 'observe', evaluationTags: ['需要跟进'], evaluationNote: '内容已交付，但沟通反馈时间偏长。', evaluatedBy: 'Alex Chen', evaluatedAt: '2026-05-16 11:40' },
+    { id: 'CREATOR-006', name: 'Tech With Tobi', handle: '@techwithtobi', platform: 'Instagram', market: 'NG', category: '科技数码', followers: 41600, accountUrl: 'https://www.instagram.com/techwithtobi/', contentCount: 6, brands: ['Infinix', 'oraimo'], sourceTask: 'Infinix GT Series', syncedAt: '2026-04-26', evaluationKey: 'recommend', evaluationTags: ['响应快', '交付准时'], evaluationNote: '配合度高，可继续合作。', evaluatedBy: 'Alex Chen', evaluatedAt: '2026-05-03 09:30' }
+  ];
+
+  const evaluationOptions = [
+    { value: 'recommend', label: '推荐合作', color: 'success' },
+    { value: 'observe', label: '待观察', color: 'warning' },
+    { value: 'avoid', label: '不建议合作', color: 'error' }
+  ];
+  const evaluationTagOptions = ['交付准时', '沟通顺畅', '响应快', '内容优质', '内容专业', '修改较多', '需要跟进'].map(value => ({ value, label: value }));
+
+  const statusMap = {
+    queued: { label: '等待筛选', color: 'default' },
+    running: { label: '筛选中', color: 'processing' },
+    completed: { label: '已完成', color: 'success' },
+    archived: { label: '已归档', color: 'default' },
+    failed: { label: '筛选失败', color: 'error' }
+  };
+
+  const goalMetricOptions = [
+    { value: 'views', label: '播放量', unit: '播放' },
+    { value: 'engagement', label: '互动量', unit: '次互动' },
+    { value: 'engagement_rate', label: '互动率', unit: '%' }
+  ];
+  const goalCheckpointOptions = ['D1', 'D3', 'D7'].map(value => ({ value, label: value }));
+
+  const platformOptions = [
+    ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'],
+    ['snapchat', 'Snapchat'], ['facebook', 'Facebook'], ['twitter', 'X（Twitter）'],
+    ['kwai', 'Kwai'], ['reddit', 'Reddit'], ['twitch', 'Twitch'],
+    ['naver', 'Naver'], ['web', '网站']
+  ].map(([value, label]) => ({ value, label }));
+
+  const categoryOptions = [
+    ['Beauty & Personal Care', '美妆与个护'], ['Fashion', '时尚'],
+    ['Comedy & Entertainment', '喜剧与娱乐'], ['Food & Drink', '美食与饮品'],
+    ['Pets', '宠物'], ['Gaming', '游戏'], ['Tech & Auto', '科技与汽车'],
+    ['Travel & Outdoors', '旅行与户外'], ['Health & Wellness', '健康与保健'],
+    ['Education', '教育'], ['Arts & Creativity', '艺术与创意'],
+    ['Family & Lifestyle', '家庭与生活方式'], ['Drama & Film', '剧情与影视'],
+    ['Sports', '体育'], ['News & Society', '新闻与社会'],
+    ['Music & Dancing', '音乐与舞蹈'], ['Other', '其他']
+  ].map(([value, name]) => ({ value, label: `${name}（${value}）` }));
+
+  const countryCodes = `ZW ES ZM ZR UG TN TG TZ SD SO SL SC SN SA ST RW SS MZ MA ML MG LS LY LR KE ET EG GN GH GM GA CG CF CM BI BF BW BJ DZ CI CD MR GW ER KM CV GQ EH SH GS HM PN YE VN UZ TM TR TH TJ TW SY LK SG PH PK OM AE KP NG NP MM MN MV MY MW KG KW KR KZ KH JO JP IN IQ IR ID HK AM AZ BD BT BN CN TL XK MO ME PS MK RS BA HR GE CY RE JE VA MH IM AX GG FO AQ KI TV IO FK CX NU NF PM SJ CC BV UK UA CH SE SZ SI SK RU RO QA PT PL NL LU LT LI LB LV LA IS HU GR DE FR FI EE DK CZ BG BE BY AT AL AD IT IL IE GI MC MD MT SM TF MF SX GB US VE UY TT TO PR PE PY PG PA NI NZ AU NR NA MX MU HN HT GY GT GU GD CU CR CK CO CL TD CA BR BO BM BZ BB BH BS AR AG AI AO AF DO DJ EC SV PF GF FJ GP WS TC UM NC AS CW AW KY VI GL MQ VG KN YT VU TK DM PW FM BL WF AN BQ`.split(' ');
+  const countryOptions = countryCodes.map(value => ({ value, label: value }));
+  const rangeOptions = {
+    followers: [
+      ['any', '不限'], ['under_10k', '1 万以下'], ['10k_50k', '1–5 万'],
+      ['50k_100k', '5–10 万'], ['100k_500k', '10–50 万'], ['500k_plus', '50 万以上']
+    ],
+    views: [
+      ['any', '不限'], ['under_5k', '5,000 以下'], ['5k_20k', '5,000–2 万'],
+      ['20k_50k', '2–5 万'], ['50k_100k', '5–10 万'], ['100k_plus', '10 万以上']
+    ],
+    engagementRate: [
+      ['any', '不限'], ['under_2', '低于 2%'], ['2_5', '2%–低于 5%'],
+      ['5_10', '5%–低于 10%'], ['10_plus', '10% 及以上']
+    ],
+    postCount: [
+      ['any', '不限'], ['1_3', '1–3 条'], ['4_10', '4–10 条'],
+      ['11_20', '11–20 条'], ['21_plus', '21 条以上']
+    ]
+  };
+  Object.keys(rangeOptions).forEach(key => {
+    rangeOptions[key] = rangeOptions[key].map(([value, label]) => ({ value, label }));
+  });
+
+  const rangeMap = {
+    followers: {
+      under_10k: { fans_start: 0, fans_end: 9999 },
+      '10k_50k': { fans_start: 10000, fans_end: 49999 },
+      '50k_100k': { fans_start: 50000, fans_end: 99999 },
+      '100k_500k': { fans_start: 100000, fans_end: 499999 },
+      '500k_plus': { fans_start: 500000 }
+    },
+    views: {
+      under_5k: { views_avg_30d_start: 0, views_avg_30d_end: 4999 },
+      '5k_20k': { views_avg_30d_start: 5000, views_avg_30d_end: 19999 },
+      '20k_50k': { views_avg_30d_start: 20000, views_avg_30d_end: 49999 },
+      '50k_100k': { views_avg_30d_start: 50000, views_avg_30d_end: 99999 },
+      '100k_plus': { views_avg_30d_start: 100000 }
+    },
+    engagementRate: {
+      under_2: { engagement_rate_start: 0, engagement_rate_end: 1.99 },
+      '2_5': { engagement_rate_start: 2, engagement_rate_end: 4.99 },
+      '5_10': { engagement_rate_start: 5, engagement_rate_end: 9.99 },
+      '10_plus': { engagement_rate_start: 10 }
+    },
+    postCount: {
+      '1_3': { post_count_30d_start: 1, post_count_30d_end: 3 },
+      '4_10': { post_count_30d_start: 4, post_count_30d_end: 10 },
+      '11_20': { post_count_30d_start: 11, post_count_30d_end: 20 },
+      '21_plus': { post_count_30d_start: 21 }
+    }
+  };
+
+  const buildCreatorFilters = values => ({
+    keyword: values.keyword?.length ? values.keyword.join(' OR ') : undefined,
+    exclude_keyword: values.exclude_keyword?.length ? values.exclude_keyword.join(' OR ') : undefined,
+    platforms: values.platforms,
+    countries: values.countries,
+    categories: values.categories,
+    ...(rangeMap.followers[values.followersTier] || {}),
+    ...(rangeMap.views[values.viewsTier] || {}),
+    ...(rangeMap.engagementRate[values.engagementRateTier] || {}),
+    ...(rangeMap.postCount[values.postCountTier] || {})
+  });
+
+  const isValidUrl = value => {
+    try {
+      const url = new URL(String(value || '').trim());
+      return ['http:', 'https:'].includes(url.protocol);
+    } catch (_) { return false; }
+  };
+
+  const formatNumber = value => {
+    if (value === null || value === undefined) return '—';
+    if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
+    if (value >= 1000) return `${(value / 1000).toFixed(value >= 100000 ? 0 : 1)}K`;
+    return String(value);
+  };
+
+  const StatusTag = ({ status }) => {
+    const item = statusMap[status] || statusMap.queued;
+    return html`<${Tag} color=${item.color}>${item.label}</${Tag}>`;
+  };
+
+  const PageHeader = ({ title, description, actions, meta }) => html`
+    <div className="page-header">
+      <div className="page-heading">
+        <${Title} level=${3}>${title}</${Title}>
+        ${description ? html`<${Text} className="page-description">${description}</${Text}>` : null}
+        ${meta ? html`<div className="page-meta">${meta}</div>` : null}
+      </div>
+      ${actions ? html`<div className="page-actions">${actions}</div>` : null}
+    </div>`;
+
+  const TrackingTrendChart = ({ series }) => {
+    const hasData = series.some(item => item.available > 0);
+    if (!hasData) return html`<div className="tracking-chart-empty"><${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="暂无 D1 / D3 / D7 表现数据"/></div>`;
+    const xs = [84, 360, 636];
+    const top = 36;
+    const bottom = 202;
+    const height = bottom - top;
+    const maxViews = Math.max(...series.map(item => item.views), 1);
+    const maxEngagement = Math.max(...series.map(item => item.engagement), 1);
+    const y = (value, max) => bottom - (value / max * height);
+    const viewsPoints = series.map((item, index) => `${xs[index]},${y(item.views, maxViews)}`).join(' ');
+    const engagementPoints = series.map((item, index) => `${xs[index]},${y(item.engagement, maxEngagement)}`).join(' ');
+    return html`
+      <div className="tracking-chart" role="group" aria-label="D1 D3 D7 播放量和互动量累计趋势">
+        <div className="tracking-chart-legend">
+          <span><i className="tracking-legend-line tracking-legend-line--views"></i>播放量</span>
+          <span><i className="tracking-legend-line tracking-legend-line--engagement"></i>互动量</span>
+        </div>
+        <div className="tracking-chart-scroll">
+          <svg className="tracking-trend-svg" viewBox="0 0 720 260" role="img" aria-label="D1、D3、D7 播放量与互动量累计趋势图">
+            ${[top, (top + bottom) / 2, bottom].map((gridY, index) => html`<line className="tracking-chart-gridline" x1="64" y1=${gridY} x2="656" y2=${gridY} key=${index}/>`)}
+            <polyline className="tracking-chart-line tracking-chart-line--views" points=${viewsPoints}/>
+            <polyline className="tracking-chart-line tracking-chart-line--engagement" points=${engagementPoints}/>
+            ${series.map((item, index) => html`
+              <g key=${item.cp}>
+                <line className="tracking-chart-axis" x1=${xs[index]} y1=${top} x2=${xs[index]} y2=${bottom}/>
+                <circle className="tracking-chart-point tracking-chart-point--views" cx=${xs[index]} cy=${y(item.views, maxViews)} r="5"><title>${item.cp} 播放量 ${formatNumber(item.views)}</title></circle>
+                <circle className="tracking-chart-point tracking-chart-point--engagement" cx=${xs[index]} cy=${y(item.engagement, maxEngagement)} r="5"><title>${item.cp} 互动量 ${formatNumber(item.engagement)}</title></circle>
+                <text className="tracking-chart-value tracking-chart-value--views" x=${xs[index]} y=${Math.max(18, y(item.views, maxViews) - 12)} textAnchor="middle">${item.available ? formatNumber(item.views) : '—'}</text>
+                <text className="tracking-chart-value tracking-chart-value--engagement" x=${xs[index]} y=${Math.min(232, y(item.engagement, maxEngagement) + 20)} textAnchor="middle">${item.available ? formatNumber(item.engagement) : '—'}</text>
+                <text className="tracking-chart-label" x=${xs[index]} y="246" textAnchor="middle">${item.cp}</text>
+              </g>`)}
+          </svg>
+        </div>
+        <${Text} className="tracking-chart-note" type="secondary">播放量与互动量使用独立量纲，节点显示当日累计值。</${Text}>
+      </div>`;
+  };
+
+  const trackingWordRules = [
+    { label: '续航', terms: ['续航', 'battery'] },
+    { label: '购买渠道', terms: ['购买渠道', '哪里买', 'where to buy'] },
+    { label: '价格', terms: ['价格', '价钱', 'price'] },
+    { label: '真实使用', terms: ['真实', '实际使用', 'real use'] },
+    { label: '使用场景', terms: ['场景', '通勤', '户外'] },
+    { label: '内容清晰', terms: ['清楚', '清晰', 'clear'] },
+    { label: '充电', terms: ['充电', 'charge'] },
+    { label: '影像', terms: ['镜头', '影像', '相机', 'camera'] },
+    { label: '游戏', terms: ['游戏', 'gaming'] },
+    { label: '可信度', terms: ['可信', '真实性', '补充'] }
+  ];
+
+  const buildTrackingWords = comments => {
+    const counts = new Map();
+    const add = (label, amount = 1) => counts.set(label, (counts.get(label) || 0) + amount);
+    comments.forEach(comment => {
+      if (comment.topic) add(comment.topic, 2);
+      const text = String(comment.text || '').toLowerCase();
+      trackingWordRules.forEach(rule => {
+        if (rule.terms.some(term => text.includes(term.toLowerCase()))) add(rule.label);
+      });
+    });
+    const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
+    const max = Math.max(...entries.map(item => item[1]), 1);
+    return entries.map(([label, count], index) => ({ label, count, level: Math.max(1, Math.min(4, Math.round(count / max * 3) + (index < 2 ? 1 : 0))) }));
+  };
+
+  const trackingWordPositions = [
+    [260,126,-2], [260,184,2], [102,76,-6], [410,72,6], [105,154,4], [418,152,-4], [132,226,-4],
+    [388,226,4], [260,56,0], [54,116,-8], [468,116,8], [260,232,0], [80,202,5], [440,198,-5]
+  ];
+
+  const TrackingWordCloud = ({ words, compact = false }) => words.length ? html`
+    <svg className=${`tracking-word-cloud${compact ? ' tracking-word-cloud--compact' : ''}`} viewBox="0 0 520 270" role="img" aria-label=${`评论关键词云：${words.map(word => word.label).join('、')}`}>
+      <title>评论关键词云，字号越大表示出现频次越高</title>
+      ${words.map((word, index) => {
+        const [x, y, rotate] = trackingWordPositions[index % trackingWordPositions.length];
+        return html`<text className=${`tracking-word tracking-word--${word.level} tracking-word--tone-${index % 4}`} x=${x} y=${y} textAnchor="middle" transform=${`rotate(${rotate} ${x} ${y})`} key=${word.label}><title>${word.label}，${word.count} 次</title>${word.label}</text>`;
+      })}
+    </svg>` : html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="暂无可提取的评论关键词"/>`;
+
+  function Workbench() {
+    const { message, notification } = AntApp.useApp();
+    const [form] = Form.useForm();
+    const [evaluationForm] = Form.useForm();
+    const [page, setPage] = useState('config');
+    const [tasks, setTasks] = useState(initialTasks);
+    const [currentKey, setCurrentKey] = useState('task-running');
+    const [selectedCreators, setSelectedCreators] = useState([]);
+    const [shortlists, setShortlists] = useState({ 'task-complete': ['CREATOR-001', 'CREATOR-002'], 'task-archived': ['CREATOR-003', 'CREATOR-004'] });
+    const [rosterFilter, setRosterFilter] = useState('all');
+    const [rosterEditing, setRosterEditing] = useState(false);
+    const [search, setSearch] = useState('');
+    const [minScore, setMinScore] = useState(0);
+    const [evidenceId, setEvidenceId] = useState(null);
+    const [creating, setCreating] = useState(false);
+    const [callbackLoading, setCallbackLoading] = useState(false);
+    const [recordsLoading, setRecordsLoading] = useState(false);
+    const [booting, setBooting] = useState(true);
+    const [collapsed, setCollapsed] = useState(window.innerWidth < 760);
+    const [menuOpenKeys, setMenuOpenKeys] = useState(['creator-workflow']);
+    const [bindingRows, setBindingRows] = useState([]);
+    const [boundContents, setBoundContents] = useState([]);
+    const [quickBindingCreator, setQuickBindingCreator] = useState(null);
+    const [quickBindingRows, setQuickBindingRows] = useState([]);
+    const [quickBindingSaving, setQuickBindingSaving] = useState(false);
+    const [batchOpen, setBatchOpen] = useState(false);
+    const [batchText, setBatchText] = useState('');
+    const [batchRows, setBatchRows] = useState([]);
+    const [trackingView, setTrackingView] = useState('overview');
+    const [checkpoint, setCheckpoint] = useState('D7');
+    const [trackingPlatform, setTrackingPlatform] = useState('all');
+    const [syncing, setSyncing] = useState(false);
+    const [lastSync, setLastSync] = useState(null);
+    const [trackingDetail, setTrackingDetail] = useState(null);
+    const [librarySearch, setLibrarySearch] = useState('');
+    const [libraryPlatform, setLibraryPlatform] = useState('all');
+    const [libraryMarket, setLibraryMarket] = useState('all');
+    const [libraryCategory, setLibraryCategory] = useState('all');
+    const [libraryRecords, setLibraryRecords] = useState(libraryCreators);
+    const [libraryDetail, setLibraryDetail] = useState(null);
+    const [evaluationSaving, setEvaluationSaving] = useState(false);
+
+    const currentTask = tasks.find(task => task.key === currentKey) || tasks[0];
+    const taskIsArchived = currentTask.status === 'archived';
+    const goalMetric = goalMetricOptions.find(item => item.value === currentTask.goalMetric) || goalMetricOptions[0];
+    const goalCheckpoint = currentTask.goalCheckpoint || 'D7';
+    const goalValue = Number(currentTask.goalValue) || 20000;
+    const formatGoalValue = currentTask.goalMetric === 'engagement_rate' ? `${goalValue}%` : formatNumber(goalValue);
+    const confirmedCreators = shortlists[currentKey] || [];
+    const eligibleCreators = confirmedCreators.length ? confirmedCreators : selectedCreators;
+    const filteredLibraryCreators = useMemo(() => {
+      const keyword = librarySearch.trim().toLowerCase();
+      return libraryRecords.filter(item => {
+        const matchesKeyword = !keyword || [item.name, item.handle, item.id, ...item.brands].some(value => String(value).toLowerCase().includes(keyword));
+        return matchesKeyword
+          && (libraryPlatform === 'all' || item.platform === libraryPlatform)
+          && (libraryMarket === 'all' || item.market === libraryMarket)
+          && (libraryCategory === 'all' || item.category === libraryCategory);
+      });
+    }, [libraryRecords, librarySearch, libraryPlatform, libraryMarket, libraryCategory]);
+
+    useEffect(() => {
+      const timer = setTimeout(() => setBooting(false), 320);
+      const resize = () => setCollapsed(window.innerWidth < 760);
+      window.addEventListener('resize', resize);
+      return () => { clearTimeout(timer); window.removeEventListener('resize', resize); };
+    }, []);
+
+    useEffect(() => {
+      const archiveExpiredTasks = () => {
+        const now = Date.now();
+        setTasks(items => {
+          let changed = false;
+          const next = items.map(task => {
+            const archiveAt = getAutoArchiveAt(task);
+            if (task.status === 'completed' && archiveAt && archiveAt.getTime() <= now) {
+              changed = true;
+              return { ...task, status: 'archived', archivedAt: new Date(now).toISOString(), archivedBy: 'system' };
+            }
+            return task;
+          });
+          return changed ? next : items;
+        });
+      };
+      archiveExpiredTasks();
+      const timer = setInterval(archiveExpiredTasks, 60 * 1000);
+      return () => clearInterval(timer);
+    }, []);
+
+    const navigate = next => {
+      if (next === 'records') {
+        setRecordsLoading(true);
+        setTimeout(() => setRecordsLoading(false), 260);
+      }
+      setPage(next);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    const showTrackingGuide = count => {
+      const notificationKey = 'tracking-ready';
+      notification.success({
+        key: notificationKey,
+        message: count > 1 ? `已绑定 ${count} 条发布内容` : '发布内容已绑定',
+        description: '内容已进入 Tracking，达人信息也已同步到达人库。',
+        placement: 'topRight',
+        duration: 6,
+        btn: html`<${Button} type="primary" size="small" onClick=${() => {
+          notification.destroy(notificationKey);
+          navigate('tracking');
+        }}>查看 Tracking</${Button}>`
+      });
+    };
+
+    const inferBrand = taskName => {
+      if (/hot 70/i.test(taskName)) return 'Infinix';
+      if (/camon|tecno/i.test(taskName)) return 'TECNO';
+      if (/oraimo|openear/i.test(taskName)) return 'oraimo';
+      return String(taskName || '').split(/[｜\s]/)[0] || '其他';
+    };
+
+    const syncCreatorsToLibrary = additions => {
+      const brand = inferBrand(currentTask.name);
+      setLibraryRecords(records => {
+        const next = records.map(item => ({ ...item }));
+        additions.forEach(({ creator, count }) => {
+          const existing = next.find(item => item.id === creator);
+          if (existing) {
+            existing.contentCount += count;
+            existing.sourceTask = currentTask.name;
+            existing.syncedAt = '2026-08-13';
+            existing.brands = [...new Set([...existing.brands, brand])];
+            return;
+          }
+          const profile = creatorProfiles[creator] || { name: creator, handle: '', platform: currentTask.platform, market: currentTask.market, followers: 0, accountUrl: '#' };
+          const candidate = candidates.find(item => item.id === creator);
+          next.unshift({
+            id: creator,
+            name: profile.name,
+            handle: profile.handle || '',
+            platform: profile.platform || currentTask.platform,
+            market: profile.market || currentTask.market,
+            category: candidate?.niche?.split('/')[0]?.trim() || '未分类',
+            followers: profile.followers || 0,
+            accountUrl: profile.accountUrl,
+            contentCount: count,
+            brands: [brand],
+            sourceTask: currentTask.name,
+            syncedAt: '2026-08-13',
+            evaluationKey: null,
+            evaluationTags: [],
+            evaluationNote: '',
+            evaluatedBy: null,
+            evaluatedAt: null
+          });
+        });
+        return next;
+      });
+    };
+
+    const openLibraryEvaluation = row => {
+      setLibraryDetail(row);
+      evaluationForm.setFieldsValue({ result: row.evaluationKey || undefined, tags: row.evaluationTags || [], note: row.evaluationNote || '' });
+    };
+
+    const closeLibraryEvaluation = () => {
+      setLibraryDetail(null);
+      evaluationForm.resetFields();
+    };
+
+    const saveLibraryEvaluation = async () => {
+      let values;
+      try { values = await evaluationForm.validateFields(); } catch (_) { return; }
+      setEvaluationSaving(true);
+      setTimeout(() => {
+        setLibraryRecords(records => records.map(item => item.id === libraryDetail.id ? {
+          ...item,
+          evaluationKey: values.result,
+          evaluationTags: values.tags || [],
+          evaluationNote: values.note?.trim() || '',
+          evaluatedBy: currentUser.name,
+          evaluatedAt: '2026-08-13 14:30'
+        } : item));
+        setEvaluationSaving(false);
+        closeLibraryEvaluation();
+        message.success('合作评价已保存');
+      }, 260);
+    };
+
+    const openTask = task => {
+      setCurrentKey(task.key);
+      setSelectedCreators([]);
+      setRosterEditing(false);
+      setRosterFilter('all');
+      navigate('task');
+    };
+
+    const openCompletedTask = (task, destination) => {
+      const confirmed = shortlists[task.key] || [];
+      setCurrentKey(task.key);
+      setSelectedCreators(confirmed);
+      setRosterEditing(false);
+      setRosterFilter('all');
+      if (destination === 'binding' && !confirmed.length) {
+        message.warning('请先在筛选结果中确认名单');
+        navigate('results');
+        return;
+      }
+      navigate(destination);
+    };
+
+    const openCurrentResults = () => {
+      setSelectedCreators(confirmedCreators);
+      setRosterEditing(false);
+      setRosterFilter('all');
+      navigate('results');
+    };
+
+    const openCurrentRoster = () => {
+      setSelectedCreators(confirmedCreators);
+      setRosterEditing(false);
+      setRosterFilter('all');
+      navigate('roster');
+    };
+
+    const openCurrentBinding = () => {
+      if (!confirmedCreators.length) {
+        setSelectedCreators([]);
+        message.warning('请先在筛选结果中确认名单');
+        navigate('results');
+        return;
+      }
+      setSelectedCreators(confirmedCreators);
+      navigate('binding');
+    };
+
+    const openQuickBinding = creator => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能新增或修改发布内容');
+        return;
+      }
+      setQuickBindingCreator(creator);
+      setQuickBindingRows([{ key: `quick-${Date.now()}`, url: '', error: '' }]);
+    };
+
+    const closeQuickBinding = () => {
+      if (quickBindingSaving) return;
+      setQuickBindingCreator(null);
+      setQuickBindingRows([]);
+    };
+
+    const addQuickBindingRow = () => setQuickBindingRows(rows => [...rows, { key: `quick-${Date.now()}-${rows.length}`, url: '', error: '' }]);
+    const updateQuickBindingRow = (key, patch) => setQuickBindingRows(rows => rows.map(row => row.key === key ? { ...row, ...patch } : row));
+    const removeQuickBindingRow = key => setQuickBindingRows(rows => rows.length === 1 ? rows : rows.filter(row => row.key !== key));
+
+    const updateTask = (key, patch) => setTasks(items => items.map(item => item.key === key ? { ...item, ...patch } : item));
+
+    const createTask = values => {
+      setCreating(true);
+      setTimeout(() => {
+        const filters = buildCreatorFilters(values);
+        const platformLabels = platformOptions.filter(item => values.platforms.includes(item.value)).map(item => item.label);
+        const task = {
+          key: `task-${Date.now()}`,
+          id: `TASK-20260812-${String(tasks.length + 20).padStart(3, '0')}`,
+          name: values.name,
+          target: values.target,
+          status: 'running',
+          candidates: null,
+          goalMetric: values.goalMetric,
+          goalValue: values.goalValue,
+          goalCheckpoint: values.goalCheckpoint,
+          goalScope: 'total',
+          platform: platformLabels.join('、'),
+          market: values.countries.join('、'),
+          filters,
+          createdAt: '刚刚',
+          publishedAt: new Date().toISOString(),
+          agentId: `AGT-${2100 + tasks.length}`
+        };
+        setTasks(items => [task, ...items]);
+        setCurrentKey(task.key);
+        setCreating(false);
+        message.success('任务已创建，可在任务列表查看筛选进度');
+        navigate('task');
+      }, 520);
+    };
+
+    const simulateCallback = () => {
+      setCallbackLoading(true);
+      setTimeout(() => {
+        updateTask(currentKey, { status: 'completed', candidates: 68 });
+        setCallbackLoading(false);
+        message.success('筛选已完成，结果已更新');
+        navigate('results');
+      }, 620);
+    };
+
+    const filteredCandidates = candidates.filter(item => {
+      const matchesQuery = item.id.toLowerCase().includes(search.toLowerCase()) && item.score >= minScore;
+      const matchesRoster = rosterFilter === 'all'
+        || (rosterFilter === 'confirmed' && confirmedCreators.includes(item.id))
+        || (rosterFilter === 'unconfirmed' && !confirmedCreators.includes(item.id));
+      return matchesQuery && matchesRoster;
+    });
+
+    const getBoundCount = creator => boundContents.filter(item => item.creator === creator).length;
+
+    const saveRoster = () => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能调整名单');
+        return;
+      }
+      if (!selectedCreators.length) return;
+      const isUpdate = confirmedCreators.length > 0;
+      setShortlists(items => ({ ...items, [currentKey]: [...selectedCreators] }));
+      setRosterEditing(false);
+      message.success(isUpdate ? '名单已更新' : '名单已确认，参考内容和定制脚本已生成');
+      navigate('roster');
+    };
+
+    const startRosterEdit = () => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能调整名单');
+        return;
+      }
+      setSelectedCreators(confirmedCreators);
+      setRosterEditing(true);
+    };
+
+    const cancelRosterEdit = () => {
+      setSelectedCreators(confirmedCreators);
+      setRosterEditing(false);
+    };
+
+    const addBindingRow = () => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能新增或修改发布内容');
+        return;
+      }
+      if (!eligibleCreators.length) {
+        message.warning('请先在筛选结果中确认名单');
+        navigate('results');
+        return;
+      }
+      setBindingRows(rows => [...rows, { key: `row-${Date.now()}`, creator: eligibleCreators[0], url: '', error: '' }]);
+    };
+
+    const updateBindingRow = (key, patch) => setBindingRows(rows => rows.map(row => row.key === key ? { ...row, ...patch } : row));
+    const removeBindingRow = key => setBindingRows(rows => rows.filter(row => row.key !== key));
+
+    const createBoundItem = (creator, url, index = boundContents.length, source = boundContents) => {
+      const profile = creatorProfiles[creator] || { name: creator, platform: 'TikTok', market: 'NG' };
+      const creatorPostCount = source.filter(item => item.creator === creator).length + 1;
+      return {
+        id: `CONTENT-${String(index + 1).padStart(3, '0')}`,
+        creator,
+        url: url.trim(),
+        platform: profile.platform,
+        title: `${profile.name} · 发布内容 ${creatorPostCount}`,
+        synced: false,
+        checkpoints: { D1: null, D3: null, D7: null },
+        comments: []
+      };
+    };
+
+    const bindSingle = row => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能新增或修改发布内容');
+        return;
+      }
+      if (!isValidUrl(row.url)) {
+        updateBindingRow(row.key, { error: '请输入有效的 HTTP/HTTPS 发布链接' });
+        return;
+      }
+      if (boundContents.some(item => item.url === row.url.trim())) {
+        updateBindingRow(row.key, { error: '该发布链接已经绑定' });
+        return;
+      }
+      setBoundContents(items => [...items, createBoundItem(row.creator, row.url, items.length, items)]);
+      syncCreatorsToLibrary([{ creator: row.creator, count: 1 }]);
+      removeBindingRow(row.key);
+      showTrackingGuide(1);
+    };
+
+    const submitQuickBinding = () => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能新增或修改发布内容');
+        return;
+      }
+      const existing = new Set(boundContents.map(item => item.url));
+      const seen = new Set();
+      const checked = quickBindingRows.map(row => {
+        const url = row.url.trim();
+        let error = '';
+        if (!url) error = '请输入发布内容链接';
+        else if (!isValidUrl(url)) error = '请输入有效的 HTTP/HTTPS 链接';
+        else if (existing.has(url) || seen.has(url)) error = '该发布链接已绑定';
+        seen.add(url);
+        return { ...row, url, error };
+      });
+      setQuickBindingRows(checked);
+      if (checked.some(row => row.error)) return;
+      setQuickBindingSaving(true);
+      setTimeout(() => {
+        setBoundContents(items => {
+          const next = [...items];
+          checked.forEach(row => next.push(createBoundItem(quickBindingCreator, row.url, next.length, next)));
+          return next;
+        });
+        syncCreatorsToLibrary([{ creator: quickBindingCreator, count: checked.length }]);
+        setQuickBindingSaving(false);
+        setQuickBindingCreator(null);
+        setQuickBindingRows([]);
+        showTrackingGuide(checked.length);
+      }, 320);
+    };
+
+    const parseBatch = value => {
+      const source = String(value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const lines = source.filter((line, index) => !(index === 0 && /^(达人|creator)/i.test(line.replace(/^\uFEFF/, ''))));
+      const existing = new Set(boundContents.map(item => item.url));
+      const seen = new Set();
+      const rows = lines.map((line, index) => {
+        const separator = line.includes('\t') ? '\t' : ',';
+        const parts = line.split(separator);
+        const creator = (parts.shift() || '').trim().replace(/^\uFEFF/, '').replace(/^"|"$/g, '').toUpperCase();
+        const url = parts.join(separator).trim().replace(/^"|"$/g, '');
+        let error = '';
+        if (!creatorProfiles[creator]) error = '达人不存在';
+        else if (!eligibleCreators.includes(creator)) error = '达人未在已确认名单中';
+        else if (!isValidUrl(url)) error = '链接无效';
+        else if (existing.has(url) || seen.has(url)) error = '重复链接';
+        if (!error) seen.add(url);
+        return { key: `batch-${index}`, creator, url, status: error ? 'error' : 'ready', error };
+      });
+      setBatchRows(rows);
+      if (!rows.length) message.warning('请先上传 CSV 或粘贴批量数据');
+    };
+
+    const importBatch = () => {
+      if (taskIsArchived) {
+        message.info('任务已归档，不能新增或修改发布内容');
+        return;
+      }
+      const valid = batchRows.filter(row => row.status === 'ready');
+      if (!valid.length) return;
+      setBoundContents(items => {
+        const next = [...items];
+        valid.forEach(row => next.push(createBoundItem(row.creator, row.url, next.length, next)));
+        return next;
+      });
+      const additions = [...valid.reduce((map, row) => map.set(row.creator, (map.get(row.creator) || 0) + 1), new Map())].map(([creator, count]) => ({ creator, count }));
+      syncCreatorsToLibrary(additions);
+      setBatchOpen(false);
+      setBatchRows([]);
+      setBatchText('');
+      showTrackingGuide(valid.length);
+    };
+
+    const readCsv = file => {
+      file.text().then(text => {
+        setBatchText(text);
+        parseBatch(text);
+      }).catch(() => message.error('CSV 读取失败，请检查文件编码'));
+      return Upload.LIST_IGNORE;
+    };
+
+    const syncTracking = () => {
+      if (!boundContents.length) return;
+      setSyncing(true);
+      setTimeout(() => {
+        setBoundContents(items => items.map((item, index) => {
+          const base = index % 3 === 2 ? 3600 : 8200 + index * 4200;
+          const metric = (multiple, rate) => {
+            const views = Math.round(base * multiple);
+            return { views, engagement: Math.round(views * rate), comments: Math.max(12, Math.round(views * .006)) };
+          };
+          return {
+            ...item,
+            synced: true,
+            checkpoints: { D1: metric(1, .071), D3: metric(2.65, .075), D7: metric(4.8, .078) },
+            comments: [
+              { sentiment: 'positive', topic: '产品体验', text: `${creatorProfiles[item.creator]?.handle || item.creator} 的内容很清楚，续航场景有参考价值。` },
+              { sentiment: index % 2 ? 'negative' : 'neutral', topic: index % 2 ? '可信度' : '购买咨询', text: index % 2 ? '希望补充更完整的实际使用过程。' : '价格和购买渠道什么时候公布？' }
+            ]
+          };
+        }));
+        setLastSync(new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+        setSyncing(false);
+        message.success('Tracking 数据已更新');
+      }, 620);
+    };
+
+    const filteredBound = boundContents.filter(item => trackingPlatform === 'all' || item.platform === trackingPlatform);
+    const getMetric = (item, cp = checkpoint) => item.checkpoints?.[cp] || null;
+    const aggregate = (items = filteredBound, cp = checkpoint) => {
+      const available = items.map(item => getMetric(item, cp)).filter(Boolean);
+      const views = available.reduce((sum, metric) => sum + metric.views, 0);
+      const engagement = available.reduce((sum, metric) => sum + metric.engagement, 0);
+      const d7 = items.filter(item => getMetric(item, 'D7'));
+      const goalMetrics = items.map(item => getMetric(item, goalCheckpoint)).filter(Boolean);
+      const goalActual = currentTask.goalMetric === 'engagement_rate'
+        ? (goalMetrics.reduce((sum, metric) => sum + metric.engagement, 0) / Math.max(1, goalMetrics.reduce((sum, metric) => sum + metric.views, 0)) * 100)
+        : goalMetrics.reduce((sum, metric) => sum + (metric[currentTask.goalMetric] || 0), 0);
+      return {
+        total: items.length, available: available.length, views, engagement,
+        rate: views ? engagement / views * 100 : 0,
+        d7Available: d7.length,
+        goalAvailable: goalMetrics.length,
+        goalActual,
+        completed: goalMetrics.length && goalActual >= goalValue ? 1 : 0
+      };
+    };
+
+    const menuSelection = page === 'config' ? 'config' : page === 'library' ? 'library' : page === 'tracking' ? 'tracking' : 'records';
+    const menuItems = [
+      { key: 'creator-workflow', icon: html`<${FilterOutlined}/>`, label: '达人筛选', children: [
+        { key: 'config', icon: html`<${PlusOutlined}/>`, label: '新建任务' },
+        { key: 'records', icon: html`<${HistoryOutlined}/>`, label: '任务列表' }
+      ]},
+      { key: 'library', icon: html`<${TeamOutlined}/>`, label: '达人库' },
+      { key: 'tracking', icon: html`<${BarChartOutlined}/>`, label: 'Tracking', disabled: !boundContents.length },
+      { type: 'group', label: '系统', children: [
+        { key: 'settings', icon: html`<${SettingOutlined}/>`, label: '设置' }
+      ]}
+    ];
+
+    const handleMenu = ({ key }) => {
+      if (key === 'settings') return message.info('设置功能即将开放');
+      navigate(key);
+    };
+
+    const breadcrumbs = {
+      config: ['达人筛选', '新建任务'],
+      library: ['达人库'],
+      records: ['达人筛选', '任务列表'],
+      task: ['达人筛选', '任务列表', currentTask.name, '任务详情'],
+      results: ['达人筛选', '任务列表', currentTask.name, '筛选结果'],
+      roster: ['达人筛选', '任务列表', currentTask.name, '已选达人'],
+      binding: ['达人筛选', '任务列表', currentTask.name, '内容管理'],
+      tracking: ['Tracking', currentTask.name]
+    };
+
+    const TaskNavigation = () => {
+      const resultReady = ['completed', 'archived'].includes(currentTask.status);
+      const navItems = [
+        { key: 'task', label: html`<span className="task-nav-label">任务详情</span>` },
+        { key: 'results', disabled: !resultReady, label: html`<span className="task-nav-label" title=${resultReady ? '查看筛选结果' : '筛选完成后可查看'}>筛选结果${resultReady ? html`<em>${currentTask.candidates ?? candidates.length}</em>` : null}</span>` },
+        { key: 'roster', disabled: !resultReady, label: html`<span className="task-nav-label" title=${resultReady ? '查看已选达人' : '筛选完成后可查看'}>已选达人${resultReady ? html`<em>${confirmedCreators.length}</em>` : null}</span>` },
+        { key: 'binding', disabled: !resultReady || !confirmedCreators.length, label: html`<span className="task-nav-label" title=${!resultReady ? '筛选完成后可查看' : !confirmedCreators.length ? '请先确认达人名单' : taskIsArchived ? '任务已归档，只能查看内容' : '管理已选达人的发布内容'}>内容管理${resultReady ? html`<em>${boundContents.length}</em>` : null}</span>` }
+      ];
+      return html`<div className="task-navigation" aria-label="当前任务导航">
+        <div className="task-navigation-context"><${Text} strong>${currentTask.name}</${Text}><${StatusTag} status=${currentTask.status}/></div>
+        <${Tabs} className="task-navigation-tabs" activeKey=${page} onChange=${navigate} items=${navItems}/>
+      </div>`;
+    };
+
+    const renderConfig = () => html`
+      <div className="page-stack">
+        <${PageHeader}
+          title="新建达人筛选任务"
+          description="填写任务信息和筛选要求，系统将为本次 Campaign 寻找合适的达人。"
+        />
+        <${Form} form=${form} layout="vertical" initialValues=${{
+          name: 'Infinix Hot 70｜Nigeria KOC 筛选',
+          brief: 'Infinix Hot 70 新机上线，想找能真实展示续航、户外充电、年轻生活场景和 TikTok 传播感的达人；优先 Nigeria 市场，目标 50 人。',
+          target: 50,
+          goalMetric: 'views',
+          goalValue: 20000,
+          goalCheckpoint: 'D7',
+          platforms: ['tiktok'],
+          countries: ['NG'],
+          categories: ['Tech & Auto'],
+          keyword: ['续航', '户外充电', '科技测评'],
+          followersTier: '10k_50k',
+          viewsTier: '20k_50k',
+          engagementRateTier: '2_5',
+          postCountTier: '4_10'
+        }} onFinish=${createTask}>
+          <div className="content-grid content-grid--task-config">
+            <${Card} title="任务信息" bordered=${true}>
+              <${Form.Item} name="name" label="任务名称" extra="请按业务命名规范填写，便于后续查找和管理。" rules=${[{ required: true, message: '请输入任务名称' }, { min: 4, message: '任务名称至少 4 个字符' }]}>
+                <${Input} placeholder="例如：品牌｜市场｜任务类型" allowClear />
+              </${Form.Item}>
+              <${Form.Item} name="brief" label="Campaign Brief" extra="请说明产品卖点、目标受众、内容方向和使用场景，信息越完整，筛选结果越准确。" rules=${[{ required: true, message: '请输入 Campaign Brief' }]}>
+                <${Input.TextArea} rows=${5} showCount maxLength=${1000} />
+              </${Form.Item}>
+              <${Upload} beforeUpload=${() => { message.info('暂不支持文件上传，请先在上方填写 Brief'); return Upload.LIST_IGNORE; }} showUploadList=${false}>
+                <${Button} icon=${html`<${UploadOutlined}/>`}>上传 Brief 文件</${Button}>
+              </${Upload}>
+            </${Card}>
+            <${Card} title="任务配置" bordered=${true}>
+              <div className="filter-section">
+                <div className="filter-section-head"><strong>筛选范围</strong><span>选择要筛选的平台、国家/地区和内容分类。</span></div>
+              <div className="form-grid">
+                <${Form.Item} name="target" label="目标人数" rules=${[{ required: true, message: '请输入目标人数' }]}>
+                  <${InputNumber} min=${1} max=${500} style=${{ width: '100%' }} addonAfter="人" />
+                </${Form.Item}>
+                <${Form.Item} name="platforms" label="平台" rules=${[{ required: true, message: '请选择至少一个平台' }]}>
+                  <${Select} mode="multiple" allowClear maxTagCount="responsive" placeholder="选择平台" options=${platformOptions} />
+                </${Form.Item}>
+                <${Form.Item} name="countries" label="国家/地区" rules=${[{ required: true, message: '请选择至少一个国家/地区' }]}>
+                  <${Select} mode="multiple" allowClear showSearch maxTagCount="responsive" optionFilterProp="label" placeholder="搜索国家/地区代码" options=${countryOptions} />
+                </${Form.Item}>
+                <${Form.Item} className="span-2" name="categories" label="内容分类">
+                  <${Select} mode="multiple" allowClear showSearch maxTagCount="responsive" optionFilterProp="label" placeholder="选择内容分类" options=${categoryOptions} />
+                </${Form.Item}>
+              </div>
+              </div>
+
+              <div className="filter-section">
+                <div className="filter-section-head"><strong>效果目标</strong><span>设置每条已绑定内容希望达到的主要表现，Tracking 将按此目标判断是否达标。</span></div>
+                <div className="form-grid">
+                  <${Form.Item} name="goalMetric" label="目标指标" rules=${[{ required: true, message: '请选择目标指标' }]}>
+                    <${Select} options=${goalMetricOptions.map(item => ({ value: item.value, label: item.label }))} />
+                  </${Form.Item}>
+                  <${Form.Item} label="目标值" required>
+                    <${Form.Item} noStyle shouldUpdate=${(prev, next) => prev.goalMetric !== next.goalMetric}>
+                      ${({ getFieldValue }) => {
+                        const metric = goalMetricOptions.find(item => item.value === getFieldValue('goalMetric')) || goalMetricOptions[0];
+                        return html`<${Form.Item} name="goalValue" noStyle rules=${[{ required: true, message: '请输入目标值' }]}><${InputNumber} min=${1} max=${100000000} style=${{ width: '100%' }} addonAfter=${metric.value === 'engagement_rate' ? '%' : metric.unit} /></${Form.Item}>`;
+                      }}
+                    </${Form.Item}>
+                  </${Form.Item}>
+                  <${Form.Item} name="goalCheckpoint" label="检查节点" rules=${[{ required: true, message: '请选择检查节点' }]}>
+                    <${Select} options=${goalCheckpointOptions} />
+                  </${Form.Item}>
+                </div>
+                <${Text} type="secondary">首期按任务内全部已绑定内容累计计算；互动率目标请输入百分比数值，例如 5 表示 5%。</${Text}>
+              </div>
+
+              <div className="filter-section">
+                <div className="filter-section-head"><strong>内容相关性</strong><span>添加内容中希望出现或需要排除的关键词。</span></div>
+                <div className="form-grid">
+                  <${Form.Item} name="keyword" label="包含关键词" extra="输入一个词后按回车，可继续添加。"><${Select} mode="tags" open=${false} allowClear placeholder="输入关键词并按回车" tokenSeparators=${[',', '，']} /></${Form.Item}>
+                  <${Form.Item} name="exclude_keyword" label="排除关键词" extra="输入一个词后按回车，可继续添加。"><${Select} mode="tags" open=${false} allowClear placeholder="输入关键词并按回车" tokenSeparators=${[',', '，']} /></${Form.Item}>
+                </div>
+              </div>
+
+              <div className="filter-section">
+                <div className="filter-section-head"><strong>账号表现</strong><span>按近 30 天表现选择合适的账号范围。</span></div>
+                <div className="form-grid">
+                  <${Form.Item} name="followersTier" label="粉丝规模"><${Select} options=${rangeOptions.followers} /></${Form.Item}>
+                  <${Form.Item} name="viewsTier" label="近 30 天平均播放"><${Select} options=${rangeOptions.views} /></${Form.Item}>
+                  <${Form.Item} name="engagementRateTier" label="近 30 天互动率"><${Select} options=${rangeOptions.engagementRate} /></${Form.Item}>
+                  <${Form.Item} name="postCountTier" label="近 30 天发帖数"><${Select} options=${rangeOptions.postCount} /></${Form.Item}>
+                </div>
+              </div>
+
+              <div className="form-actions"><${Button} htmlType="button" onClick=${() => form.resetFields()}>重置</${Button}><${Button} type="primary" htmlType="submit" loading=${creating}>创建筛选任务</${Button}></div>
+            </${Card}>
+          </div>
+        </${Form}>
+      </div>`;
+
+    const libraryColumns = [
+      { title: '达人', dataIndex: 'name', key: 'name', width: 180, render: (_, row) => html`<span className="table-primary">${row.name}</span><span className="table-secondary">${row.id} · ${row.handle}</span>` },
+      { title: '平台 / 市场', key: 'scope', width: 110, render: (_, row) => html`<span>${row.platform} / ${row.market}</span>` },
+      { title: '内容领域', dataIndex: 'category', key: 'category', width: 100 },
+      { title: '账号主页', key: 'account', width: 105, render: (_, row) => html`<${Button} type="link" size="small" href=${row.accountUrl} target="_blank" rel="noopener noreferrer" icon=${html`<${ExportOutlined}/>`}>打开主页</${Button}>` },
+      { title: '来源任务', key: 'source', width: 180, render: (_, row) => html`<span className="table-primary">${row.sourceTask}</span><span className="table-secondary">${row.syncedAt} 同步</span>` },
+      { title: '已绑定内容', dataIndex: 'contentCount', key: 'contentCount', width: 100, render: value => `${value} 条` },
+      { title: '合作品牌', dataIndex: 'brands', key: 'brands', width: 140, render: values => html`<${Space} size=${4} wrap>${values.map(value => html`<${Tag} key=${value}>${value}</${Tag}>`)}</${Space}>` },
+      { title: '运营评价', key: 'evaluation', width: 120, render: (_, row) => { const item = evaluationOptions.find(option => option.value === row.evaluationKey); return item ? html`<span><${Tag} color=${item.color}>${item.label}</${Tag}><span className="table-secondary">${row.evaluatedAt?.slice(0, 10)}</span></span>` : html`<${Tag}>未评价</${Tag}>`; } },
+      { title: '操作', key: 'action', width: 100, fixed: 'right', render: (_, row) => html`<${Button} type="link" size="small" onClick=${() => openLibraryEvaluation(row)}>${row.evaluationKey ? '编辑评价' : '填写评价'}</${Button}>` }
+    ];
+
+    const renderLibrary = () => html`
+      <div className="page-stack">
+        <${PageHeader} title="达人库" description="绑定发布内容后自动同步达人信息，运营可在这里补充和维护合作评价。" meta=${html`<${Text} type="secondary">当前展示 ${filteredLibraryCreators.length} 位合作达人</${Text}>`} />
+        <div className="library-filter-bar" role="search" aria-label="筛选合作达人">
+          <${Input} prefix=${html`<${SearchOutlined}/>`} value=${librarySearch} onChange=${event => setLibrarySearch(event.target.value)} allowClear placeholder="搜索达人名称、账号或合作品牌" aria-label="搜索达人" />
+          <${Select} value=${libraryPlatform} onChange=${setLibraryPlatform} aria-label="筛选平台" options=${[{ value: 'all', label: '全部平台' }, ...['TikTok', 'Instagram', 'YouTube'].map(value => ({ value, label: value }))]} />
+          <${Select} value=${libraryMarket} onChange=${setLibraryMarket} aria-label="筛选市场" options=${[{ value: 'all', label: '全部市场' }, ...['NG', 'KE'].map(value => ({ value, label: value }))]} />
+          <${Select} value=${libraryCategory} onChange=${setLibraryCategory} aria-label="筛选内容领域" options=${[{ value: 'all', label: '全部领域' }, ...[...new Set(libraryRecords.map(item => item.category))].map(value => ({ value, label: value }))]} />
+        </div>
+        <div className="table-surface">
+          <${Table} columns=${libraryColumns} dataSource=${filteredLibraryCreators} rowKey="id" pagination=${{ pageSize: 8, hideOnSinglePage: true }} scroll=${{ x: 1135 }} locale=${{ emptyText: html`<${Empty} description="没有符合条件的合作达人"><${Button} onClick=${() => { setLibrarySearch(''); setLibraryPlatform('all'); setLibraryMarket('all'); setLibraryCategory('all'); }}>清除筛选</${Button}></${Empty}>` }} />
+        </div>
+      </div>`;
+
+    const taskColumns = [
+      { title: '任务名称', dataIndex: 'name', key: 'name', width: 360, render: (_, row) => html`<span className="table-primary">${row.name}</span><span className="table-secondary">${row.id} · ${row.platform} / ${row.market}</span>` },
+      { title: '目标人数', dataIndex: 'target', key: 'target', width: 110, render: value => `${value} 人` },
+      { title: '状态', dataIndex: 'status', key: 'status', width: 110, render: status => html`<${StatusTag} status=${status}/>` },
+      { title: '候选人数', dataIndex: 'candidates', key: 'candidates', width: 110, render: value => value ?? '—' },
+      { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt', width: 140 },
+      { title: '操作', key: 'action', width: 260, fixed: 'right', render: (_, row) => ['completed', 'archived'].includes(row.status)
+        ? html`<div className="record-actions"><${Button} type="link" size="small" onClick=${event => { event.stopPropagation(); openCompletedTask(row, 'results'); }}>筛选结果</${Button}><${Button} type="link" size="small" onClick=${event => { event.stopPropagation(); openCompletedTask(row, 'roster'); }}>已选达人</${Button}><${Button} type="link" size="small" icon=${html`<${LinkOutlined}/>`} onClick=${event => { event.stopPropagation(); openCompletedTask(row, 'binding'); }}>${row.status === 'archived' ? '查看内容' : '内容管理'}</${Button}></div>`
+        : html`<${Button} type="link" size="small" onClick=${event => { event.stopPropagation(); openTask(row); }}>查看任务</${Button}>` }
+    ];
+
+    const renderRecords = () => html`
+      <div className="page-stack">
+        <${PageHeader} title="任务列表" description="查看和管理已创建的筛选任务，进入单条任务可查看状态、结果、履约绑定和 Tracking。" actions=${html`<${Button} type="primary" icon=${html`<${PlusOutlined}/>`} onClick=${() => navigate('config')}>新建任务</${Button}>`} />
+        <div className="table-surface">
+          <${Table} columns=${taskColumns} dataSource=${tasks} rowKey="key" loading=${recordsLoading} pagination=${{ pageSize: 8, hideOnSinglePage: true }} scroll=${{ x: 1040 }} locale=${{ emptyText: html`<${Empty} description="暂无任务"/>` }} onRow=${row => ({ onClick: () => openTask(row), style: { cursor: 'pointer' } })} />
+        </div>
+      </div>`;
+
+    const renderTask = () => {
+      const status = currentTask.status;
+      const actions = html`
+        <${Button} icon=${html`<${ArrowLeftOutlined}/>`} onClick=${() => navigate('records')}>返回任务列表</${Button}>
+        ${status === 'running' ? html`<${Button} type="primary" loading=${callbackLoading} onClick=${simulateCallback}>模拟筛选完成</${Button}>` : null}
+        ${status === 'queued' ? html`<${Button} type="primary" onClick=${() => navigate('config')}>调整配置</${Button}>` : null}
+        ${status === 'failed' ? html`<${Button} type="primary" danger onClick=${() => navigate('config')}>修改并重试</${Button}>` : null}`;
+      return html`<div className="page-stack">
+        <${TaskNavigation}/>
+        <${PageHeader} title=${status === 'running' ? '正在筛选达人' : status === 'completed' ? '筛选任务已完成' : status === 'archived' ? '任务已归档' : status === 'queued' ? '等待开始筛选' : '筛选未完成'} description=${status === 'archived' ? '任务已归档，名单和发布内容已锁定；仍可查看历史结果和 Tracking。' : '查看任务进度和筛选结果。开始筛选后，当前任务的筛选条件将不能修改。'} actions=${actions} />
+        <${Card} title="任务详情">
+          <div className="detail-grid">
+            <div className="detail-cell"><span>任务编号</span><strong>${currentTask.id}</strong></div>
+            <div className="detail-cell"><span>创建时间</span><strong>${currentTask.createdAt}</strong></div>
+            <div className="detail-cell"><span>目标人数</span><strong>${currentTask.target} 人</strong></div>
+            <div className="detail-cell"><span>候选人数</span><strong>${currentTask.candidates ?? '—'}</strong></div>
+            <div className="detail-cell"><span>平台 / 市场</span><strong>${currentTask.platform} / ${currentTask.market}</strong></div>
+            <div className="detail-cell"><span>结果状态</span><strong>${status === 'completed' || status === 'archived' ? '已保存' : status === 'failed' ? '暂无结果' : '等待结果'}</strong></div>
+            <div className="detail-cell"><span>效果目标</span><strong>${goalCheckpoint} ${goalMetric.label} ${formatGoalValue} / 任务总计</strong></div>
+            <div className="detail-cell"><span>自动归档</span><strong>${status === 'archived' ? '已归档' : status === 'completed' ? `${formatDateTime(getAutoArchiveAt(currentTask))} 自动归档` : `任务发布 ${AUTO_ARCHIVE_DAYS} 天后归档`}</strong></div>
+          </div>
+        </${Card}>
+      </div>`;
+    };
+
+    const candidateColumns = [
+      { title: '达人', dataIndex: 'id', key: 'id', width: 220, render: (_, row) => html`<span className="table-primary">${row.id}</span><span className="table-secondary">${row.niche}</span>` },
+      { title: '平台 / 市场', key: 'scope', width: 150, render: (_, row) => `${row.platform} / ${row.market}` },
+      { title: '账号主页', key: 'accountUrl', width: 130, render: (_, row) => {
+        const profile = creatorProfiles[row.id];
+        return html`<${Button} type="link" size="small" href=${profile.accountUrl} target="_blank" rel="noopener noreferrer" icon=${html`<${ExportOutlined}/>`} aria-label=${`打开 ${profile.name} 的 ${profile.platform} 账号主页`}>打开主页</${Button}>`;
+      } },
+      { title: '评分', dataIndex: 'score', key: 'score', width: 100, sorter: (a,b) => a.score - b.score, render: score => html`<${Tag} color=${score >= 85 ? 'success' : score >= 80 ? 'default' : 'warning'}>${score}</${Tag}>` },
+      { title: '名单状态', key: 'rosterStatus', width: 116, render: (_, row) => confirmedCreators.includes(row.id) ? html`<${Tag} color="success" icon=${html`<${CheckCircleOutlined}/>`}>已入选</${Tag}>` : html`<${Tag}>未入选</${Tag}>` },
+      { title: '绑定状态', key: 'bindingStatus', width: 126, render: (_, row) => {
+        const count = getBoundCount(row.id);
+        if (!confirmedCreators.includes(row.id)) return html`<${Text} type="secondary">—</${Text}>`;
+        return count ? html`<${Tag} color="blue">已绑定 ${count} 条</${Tag}>` : html`<${Tag} color="warning">待绑定</${Tag}>`;
+      } },
+      { title: '推荐依据', dataIndex: 'reason', key: 'reason', minWidth: 280 },
+      { title: '证据', key: 'evidence', width: 100, render: (_, row) => `${row.evidence.length} 条` },
+      { title: '操作', key: 'action', width: 110, fixed: 'right', render: (_, row) => html`<${Button} type="link" onClick=${event => { event.stopPropagation(); setEvidenceId(row.id); }}>查看依据</${Button}>` }
+    ];
+
+    const renderResults = () => html`
+      <div className="page-stack">
+        <${TaskNavigation}/>
+        <${PageHeader} title="筛选结果" description=${taskIsArchived ? '查看已归档任务的筛选结果；名单已锁定，不能重新选择达人。' : '查看候选达人、评分和推荐依据；确认名单后可继续准备发布内容。'} actions=${html`<${Button} icon=${html`<${ArrowLeftOutlined}/>`} onClick=${() => navigate('task')}>返回任务详情</${Button}><${Button} onClick=${() => navigate('config')}>复制配置新建任务</${Button}>`} meta=${html`<${Space} size=${8} wrap><${Tag}>${currentTask.target} 目标</${Tag}><${Tag}>${currentTask.candidates ?? candidates.length} 候选</${Tag}><${Tag} color=${confirmedCreators.length ? 'success' : selectedCreators.length ? 'processing' : 'default'}>${rosterEditing ? `${selectedCreators.length} 当前选择` : `${confirmedCreators.length} 已入选`}</${Tag}></${Space}>`} />
+        <div className="filter-bar">
+          <${Input} prefix=${html`<${SearchOutlined}/>`} placeholder="搜索 Creator ID" value=${search} onChange=${event => setSearch(event.target.value)} allowClear />
+          <${Select} value=${minScore} onChange=${setMinScore} options=${[{value:0,label:'全部评分'},{value:80,label:'80 分及以上'},{value:85,label:'85 分及以上'},{value:90,label:'90 分及以上'}]} />
+          <${Select} value=${rosterFilter} onChange=${setRosterFilter} options=${[{value:'all',label:'全部候选'},{value:'confirmed',label:'已入选'},{value:'unconfirmed',label:'未入选'}]} />
+        </div>
+        <div className="table-surface">
+          <${Table} columns=${candidateColumns} dataSource=${filteredCandidates} rowKey="id" rowSelection=${{
+            selectedRowKeys: selectedCreators,
+            onChange: keys => { if (!taskIsArchived && (!confirmedCreators.length || rosterEditing)) setSelectedCreators(keys); },
+            getCheckboxProps: row => ({ disabled: taskIsArchived || (confirmedCreators.length > 0 && !rosterEditing), 'aria-label': taskIsArchived ? `${row.id} 已归档，名单已锁定` : confirmedCreators.includes(row.id) ? `${row.id} 已入选，名单已锁定` : `${row.id} 未入选，名单已锁定` })
+          }} rowClassName=${row => confirmedCreators.includes(row.id) ? 'candidate-row--confirmed' : ''} pagination=${false} scroll=${{ x: 1370 }} locale=${{ emptyText: html`<${Empty} description="没有匹配的候选人"/>` }} />
+        </div>
+        <div className="selection-bar">
+          <div><${Text} strong>${confirmedCreators.length && !rosterEditing ? `已确认 ${confirmedCreators.length} 位达人` : `已选择 ${selectedCreators.length} 位达人`}</${Text}><br/><${Text} type="secondary">${confirmedCreators.length && !rosterEditing ? '名单已锁定；已入选达人可绑定发布链接。' : '保存后将覆盖当前名单，发布后仍需绑定内容链接。'}</${Text}></div>
+          <div className="selection-actions">
+            ${confirmedCreators.length && !rosterEditing ? html`<${Button} onClick=${startRosterEdit} disabled=${taskIsArchived}>调整名单</${Button}><${Button} type="primary" onClick=${openCurrentRoster}>查看已选达人</${Button}>` : html`${rosterEditing ? html`<${Button} onClick=${cancelRosterEdit}>取消调整</${Button}>` : null}<${Button} type="primary" disabled=${taskIsArchived || !selectedCreators.length} onClick=${saveRoster}>${confirmedCreators.length ? '保存名单' : '确认名单并生成内容方案'}</${Button}>`}
+          </div>
+        </div>
+      </div>`;
+
+    const rosterColumns = [
+      { title: '达人', dataIndex: 'id', key: 'id', width: 220, render: (_, row) => { const profile = creatorProfiles[row.id]; return html`<span className="table-primary">${profile?.name || row.id}</span><span className="table-secondary">${row.id} · ${profile?.handle || ''}</span>`; } },
+      { title: '平台 / 市场', key: 'scope', width: 140, render: (_, row) => `${row.platform} / ${row.market}` },
+      { title: '账号主页', key: 'account', width: 120, render: (_, row) => html`<${Button} type="link" size="small" href=${creatorProfiles[row.id]?.accountUrl} target="_blank" rel="noopener noreferrer" icon=${html`<${ExportOutlined}/>`}>打开主页</${Button}>` },
+      { title: '内容准备', key: 'plan', width: 210, render: (_, row) => html`<${Space} size=${0}><${Button} type="link" size="small" icon=${html`<${FileTextOutlined}/>`} onClick=${() => message.info(`已打开 ${row.id} 参考内容`)}>参考内容</${Button}><${Button} type="link" size="small" onClick=${() => message.info(`已打开 ${row.id} 定制脚本`)}>定制脚本</${Button}></${Space}>` },
+      { title: '内容绑定', key: 'bound', width: 130, render: (_, row) => { const count = getBoundCount(row.id); return count ? html`<${Tag} color="blue">已绑定 ${count} 条</${Tag}>` : html`<${Tag} color="warning">尚未绑定</${Tag}>`; } },
+      { title: '操作', key: 'action', width: 170, fixed: 'right', render: (_, row) => html`<div className="record-actions"><${Button} type="link" size="small" onClick=${() => setEvidenceId(row.id)}>查看依据</${Button}>${taskIsArchived ? html`<${Button} type="link" size="small" icon=${html`<${LinkOutlined}/>`} onClick=${openCurrentBinding}>查看内容</${Button}>` : html`<${Button} type="link" size="small" icon=${html`<${LinkOutlined}/>`} onClick=${() => openQuickBinding(row.id)}>绑定内容</${Button}>`}</div>` }
+    ];
+
+    const renderRoster = () => {
+      const rosterData = confirmedCreators.map(id => candidates.find(item => item.id === id)).filter(Boolean);
+      return html`<div className="page-stack">
+        <${TaskNavigation}/>
+        <${PageHeader} title="已选达人" description=${taskIsArchived ? '任务已归档，名单已锁定；可查看达人资料和已绑定内容。' : '管理已确认的达人名单，查看参考内容和定制脚本，并直接绑定发布内容。'} actions=${html`<${Button} onClick=${() => { startRosterEdit(); navigate('results'); }} disabled=${!confirmedCreators.length || taskIsArchived}>调整名单</${Button}><${Button} type=${boundContents.length ? 'default' : 'primary'} icon=${html`<${LinkOutlined}/>`} onClick=${openCurrentBinding} disabled=${!confirmedCreators.length}>${taskIsArchived ? '查看全部内容' : '管理全部内容'}</${Button}>${boundContents.length ? html`<${Button} type="primary" icon=${html`<${BarChartOutlined}/>`} onClick=${() => navigate('tracking')}>查看 Tracking</${Button}>` : null}`} meta=${html`<${Space} size=${8} wrap><${Tag} color="success">${confirmedCreators.length} 位已选达人</${Tag}><${Tag}>${boundContents.length} 条已绑定内容</${Tag}></${Space}>`} />
+        <div className="table-surface">
+          <${Table} columns=${rosterColumns} dataSource=${rosterData} rowKey="id" pagination=${false} scroll=${{ x: 990 }} locale=${{ emptyText: html`<${Empty} description="还没有确认达人名单"><${Button} type="primary" onClick=${openCurrentResults}>返回筛选结果</${Button}></${Empty}>` }} />
+        </div>
+      </div>`;
+    };
+
+    const bindingColumns = [
+      { title: '达人', dataIndex: 'creator', key: 'creator', width: 160, render: value => html`<span className="table-primary">${value}</span><span className="table-secondary">${creatorProfiles[value]?.platform} / ${creatorProfiles[value]?.market}</span>` },
+      { title: '发布内容链接', dataIndex: 'url', key: 'url', ellipsis: true, render: value => html`<${Text} copyable=${{ text: value }}>${value}</${Text}>` },
+      { title: '数据状态', dataIndex: 'synced', key: 'synced', width: 130, render: synced => html`<${Tag} color=${synced ? 'success' : 'default'}>${synced ? '已更新' : '待更新'}</${Tag}>` }
+    ];
+
+    const renderBinding = () => html`
+      <div className="page-stack">
+        <${TaskNavigation}/>
+        <${PageHeader} title="内容管理" description=${taskIsArchived ? '任务已归档，只能查看已绑定内容，不能新增或修改发布链接。' : `${eligibleCreators.length} 位已选达人 · ${boundContents.length} 条已绑定内容`} actions=${html`<${Button} onClick=${openCurrentRoster}>返回已选达人</${Button}><${Button} type="primary" icon=${html`<${PlusOutlined}/>`} onClick=${addBindingRow} disabled=${taskIsArchived}>新增一行</${Button}><${Button} icon=${html`<${UploadOutlined}/>`} onClick=${() => setBatchOpen(true)} disabled=${taskIsArchived || !eligibleCreators.length}>批量上传</${Button}>${boundContents.length ? html`<${Button} icon=${html`<${BarChartOutlined}/>`} onClick=${() => navigate('tracking')}>查看 Tracking</${Button}>` : null}`} />
+          <div className="surface">
+            <div className="surface-toolbar"><div className="surface-toolbar-copy"><strong>发布内容</strong><span>选择达人并绑定实际发布链接；同一达人可绑定多条内容。</span></div><${Tag}>仅绑定后进入 Tracking</${Tag}></div>
+            <div className="surface-body">
+              ${!taskIsArchived && bindingRows.length ? bindingRows.map(row => html`
+                <div className="binding-entry-row" key=${row.key}>
+                  <${Form.Item} label="达人" validateStatus=${row.error ? 'error' : ''}>
+                    <${Select} value=${row.creator} onChange=${value => updateBindingRow(row.key, { creator: value, error: '' })} options=${eligibleCreators.map(value => ({ value, label: `${value} · ${creatorProfiles[value]?.platform || ''}` }))} />
+                  </${Form.Item}>
+                  <${Form.Item} label="发布内容链接" validateStatus=${row.error ? 'error' : ''} help=${row.error || null}>
+                    <${Input} value=${row.url} status=${row.error ? 'error' : undefined} onChange=${event => updateBindingRow(row.key, { url: event.target.value, error: '' })} placeholder="粘贴 TikTok / Instagram / YouTube 发布链接" />
+                  </${Form.Item}>
+                  <div className="binding-entry-actions"><${Button} type="primary" onClick=${() => bindSingle(row)}>绑定</${Button}><${Button} icon=${html`<${CloseOutlined}/>`} aria-label="删除待录入行" onClick=${() => removeBindingRow(row.key)} /></div>
+                </div>`)
+                : html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description=${taskIsArchived ? '任务已归档，暂无可编辑的待录入内容。' : '暂无待录入行。使用新增一行或批量上传。'}>${taskIsArchived ? null : html`<${Button} type="primary" icon=${html`<${PlusOutlined}/>`} onClick=${addBindingRow}>新增一行</${Button}>`}</${Empty}>`}
+              <div className="bound-section">
+                <div className="bound-section-head"><${Text} strong>已绑定记录</${Text}><${Text} type="secondary">${boundContents.length} 条</${Text}></div>
+                <${Table} columns=${bindingColumns} dataSource=${boundContents} rowKey="id" pagination=${false} size="small" scroll=${{ x: 640 }} locale=${{ emptyText: html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="还没有已绑定的发布内容"/>` }} />
+              </div>
+            </div>
+          </div>
+      </div>`;
+
+    const trackingItems = filteredBound;
+    const trackingAggregate = aggregate();
+    const trackingGoalAggregate = aggregate(trackingItems, goalCheckpoint);
+    const trackingAlerts = [
+      ...(trackingGoalAggregate.goalAvailable && !trackingGoalAggregate.completed ? [{ key: 'task-goal', level: 'error', item: trackingItems[0], title: `${goalCheckpoint} ${goalMetric.label}未达到任务总目标` }] : []),
+      ...trackingItems.flatMap(item => {
+        const list = [];
+        if (!item.synced) list.push({ key: `${item.id}-sync`, level: 'warning', item, title: '暂无内容表现数据' });
+        if ((item.comments || []).some(comment => comment.sentiment === 'negative')) list.push({ key: `${item.id}-voice`, level: 'warning', item, title: '评论出现负向反馈' });
+        return list;
+      })
+    ];
+
+    const trackingContentColumns = [
+      { title: '内容', dataIndex: 'title', key: 'title', width: 280, render: (_, row) => html`<span className="table-primary">${row.title}</span><span className="table-secondary">${creatorProfiles[row.creator]?.handle} · ${row.platform}</span>` },
+      ...['D1','D3','D7'].map(cp => ({ title: `${cp} 播放`, key: cp, width: 110, render: (_, row) => formatNumber(getMetric(row, cp)?.views) })),
+      { title: '互动率', key: 'rate', width: 110, render: (_, row) => { const metric = getMetric(row); return metric?.views ? `${(metric.engagement / metric.views * 100).toFixed(1)}%` : '—'; } },
+      { title: '状态', key: 'status', width: 110, render: (_, row) => html`<${Tag} color=${row.synced ? 'success' : 'default'}>${row.synced ? '已同步' : '待更新'}</${Tag}>` }
+    ];
+
+    const creatorTrackingData = [...new Set(trackingItems.map(item => item.creator))].map(creator => {
+      const items = trackingItems.filter(item => item.creator === creator);
+      const data = aggregate(items);
+      return { key: creator, creator, items, ...data };
+    });
+    const creatorTrackingColumns = [
+      { title: '达人', dataIndex: 'creator', key: 'creator', render: creator => html`<span className="table-primary">${creatorProfiles[creator]?.name || creator}</span><span className="table-secondary">${creatorProfiles[creator]?.handle} · ${formatNumber(creatorProfiles[creator]?.followers)} followers</span>` },
+      { title: '内容数', dataIndex: 'total', key: 'total', width: 100 },
+      { title: `${checkpoint} 播放`, dataIndex: 'views', key: 'views', width: 120, render: value => value ? formatNumber(value) : '—' },
+      { title: '贡献度', key: 'share', width: 110, render: (_, row) => trackingAggregate.views ? `${(row.views / trackingAggregate.views * 100).toFixed(1)}%` : '—' },
+      { title: '平均互动率', dataIndex: 'rate', key: 'rate', width: 130, render: value => value ? `${value.toFixed(1)}%` : '—' },
+    ];
+
+    const renderOverview = () => {
+      if (!trackingItems.length) return html`<${Empty} description="当前任务没有已绑定内容"><${Button} type="primary" onClick=${() => navigate('binding')}>新增内容链接</${Button}></${Empty}>`;
+      const trends = ['D1','D3','D7'].map(cp => ({ cp, ...aggregate(trackingItems, cp) }));
+      return html`<div className="page-stack">
+        <div className="metric-grid">
+          ${[
+            ['累计播放', trackingAggregate.available ? formatNumber(trackingAggregate.views) : '—', `${checkpoint} · ${trackingAggregate.available}/${trackingAggregate.total} 条有数据`],
+            ['累计互动', trackingAggregate.available ? formatNumber(trackingAggregate.engagement) : '—', '点赞、评论与分享'],
+            ['互动率', trackingAggregate.available ? `${trackingAggregate.rate.toFixed(1)}%` : '—', '互动 / 播放'],
+            [`${goalCheckpoint} ${goalMetric.label}目标完成`, trackingAggregate.goalAvailable ? (trackingAggregate.completed ? '已达标' : '未达标') : '—', `任务总目标 ${formatGoalValue}`]
+          ].map(item => html`<${Card} className="metric-card" key=${item[0]}><span className="metric-label">${item[0]}</span><strong className="metric-value">${item[1]}</strong><span className="metric-foot">${item[2]}</span></${Card}>`)}
+        </div>
+        <div className="tracking-grid">
+          <${Card} title="D1 / D3 / D7 累计趋势" extra=${`${trackingItems.length} 条内容`}>
+            <${TrackingTrendChart} series=${trends}/>
+          </${Card}>
+          <${Card} title="异常提醒" extra=${`${trackingAlerts.length} 项`}>
+            ${trackingAlerts.length ? html`<div className="alert-list">${trackingAlerts.slice(0,5).map(alert => html`<div className="alert-row" key=${alert.key}><${Tag} color=${alert.level}>${alert.level === 'error' ? '高' : '中'}</${Tag}><${Text}>${alert.title}</${Text}><${Button} type="link" onClick=${() => setTrackingDetail(alert.item)}>查看</${Button}></div>`)}</div>` : html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="暂无异常"/>`}
+          </${Card}>
+        </div>
+      </div>`;
+    };
+
+    const renderContentTracking = () => html`<div className="table-surface"><${Table} columns=${trackingContentColumns} dataSource=${trackingItems} rowKey="id" pagination=${false} scroll=${{ x: 850 }} locale=${{ emptyText: html`<${Empty} description="暂无可追踪内容"/>` }} onRow=${row => ({ onClick: () => setTrackingDetail(row), style: { cursor: 'pointer' } })}/></div>`;
+    const renderCreatorTracking = () => html`<div className="table-surface"><${Table} columns=${creatorTrackingColumns} dataSource=${creatorTrackingData} rowKey="key" pagination=${false} scroll=${{ x: 780 }} locale=${{ emptyText: html`<${Empty} description="暂无达人表现数据"/>` }}/></div>`;
+    const renderVoiceTracking = () => {
+      const comments = trackingItems.flatMap(item => (item.comments || []).map(comment => ({ ...comment, item })));
+      if (!comments.length) return html`<${Empty} description="暂未获取到评论数据"><${Button} type="primary" icon=${html`<${SyncOutlined}/>`} loading=${syncing} onClick=${syncTracking}>更新数据</${Button}></${Empty}>`;
+      const count = sentiment => comments.filter(item => item.sentiment === sentiment).length;
+      const percent = sentiment => Math.round(count(sentiment) / comments.length * 100);
+      const words = buildTrackingWords(comments);
+      return html`<div className="page-stack">
+        <div className="voice-grid">${[['正向','positive'],['中性','neutral'],['负向','negative']].map(item => html`<${Card} key=${item[1]}><span className="metric-label">${item[0]}</span><strong className="metric-value">${percent(item[1])}%</strong></${Card}>`)}</div>
+        <div className="tracking-voice-content">
+          <${Card} title="评论关键词云" extra=${`${comments.length} 条评论样本`}><${TrackingWordCloud} words=${words}/></${Card}>
+          <${Card} title="代表性评论" extra=${`${comments.length} 条`}><div className="comment-list">${comments.map((comment,index) => html`<div className="comment-row" data-sentiment=${comment.sentiment} key=${index}><${Paragraph}>${comment.text}</${Paragraph}><${Button} type="link" size="small" onClick=${() => setTrackingDetail(comment.item)}>${comment.topic} · ${comment.item.title}</${Button}></div>`)}</div></${Card}>
+        </div>
+      </div>`;
+    };
+
+    const renderTracking = () => {
+      const tabItems = [
+        { key: 'overview', label: '总览', children: renderOverview() },
+        { key: 'content', label: '内容表现', children: renderContentTracking() },
+        { key: 'creator', label: '达人表现', children: renderCreatorTracking() },
+        { key: 'voice', label: '评论舆情', children: renderVoiceTracking() }
+      ];
+      return html`<div className="page-stack">
+        <div className="tracking-toolbar"><div className="page-heading"><${Title} level=${3}>发布效果 Tracking</${Title}><${Text} className="page-description">${currentTask.name} · ${boundContents.length} 条已绑定内容</${Text}></div><div className="tracking-controls"><${Select} aria-label="数据周期" value=${checkpoint} onChange=${setCheckpoint} options=${['D1','D3','D7'].map(value => ({value,label:value}))} style=${{width:96}}/><${Select} aria-label="平台" value=${trackingPlatform} onChange=${setTrackingPlatform} options=${[{value:'all',label:'全部平台'},...['TikTok','Instagram','YouTube'].map(value=>({value,label:value}))]} style=${{width:136}}/><${Button} icon=${html`<${PlusOutlined}/>`} onClick=${() => navigate('binding')}>${taskIsArchived ? '查看内容' : '新增内容链接'}</${Button}><${Button} type="primary" icon=${html`<${SyncOutlined}/>`} loading=${syncing} disabled=${!boundContents.length} onClick=${syncTracking}>更新数据</${Button}></div></div>
+        <div className="tracking-sync-line"><span>已获取 ${filteredBound.filter(item => item.synced).length}/${filteredBound.length} 条内容的表现数据；系统仅统计已绑定的发布内容。</span><span>${lastSync ? `最近更新 ${lastSync}` : '尚未更新'}</span></div>
+        <${Tabs} activeKey=${trackingView} onChange=${setTrackingView} items=${tabItems}/>
+      </div>`;
+    };
+
+    const renderPage = () => {
+      if (booting) return html`<div className="page-stack"><${Skeleton} active paragraph=${{ rows: 2 }}/><${Skeleton} active paragraph=${{ rows: 8 }}/></div>`;
+      return ({ config: renderConfig, library: renderLibrary, records: renderRecords, task: renderTask, results: renderResults, roster: renderRoster, binding: renderBinding, tracking: renderTracking }[page] || renderConfig)();
+    };
+
+    const evidence = candidates.find(item => item.id === evidenceId);
+    const quickBindingProfile = quickBindingCreator ? creatorProfiles[quickBindingCreator] : null;
+    const batchValid = batchRows.filter(row => row.status === 'ready').length;
+    const batchColumns = [
+      { title: '达人', dataIndex: 'creator', key: 'creator', width: 140 },
+      { title: '发布链接', dataIndex: 'url', key: 'url', ellipsis: true },
+      { title: '校验', key: 'status', width: 120, render: (_, row) => html`<${Tag} color=${row.status === 'ready' ? 'success' : 'error'}>${row.status === 'ready' ? '可导入' : row.error}</${Tag}>` }
+    ];
+
+    return html`
+      <${Layout} className="app-layout">
+        <${Sider} className="app-sider" width=${224} collapsedWidth=${72} collapsed=${collapsed} trigger=${null} theme="light">
+          <div className="brand" aria-label="KOCaliber"><div className="brand-mark">K</div><div className="brand-name">KOCaliber</div></div>
+          <${Menu} className="app-menu" mode="inline" inlineCollapsed=${collapsed} selectedKeys=${[menuSelection]} openKeys=${collapsed ? [] : menuOpenKeys} onOpenChange=${setMenuOpenKeys} items=${menuItems} onClick=${handleMenu}/>
+          <div className="sider-footer" aria-label=${`当前用户：${currentUser.name}，${currentUser.role}`} title=${`${currentUser.name} · ${currentUser.role}`}><${Space} size=${8}><${Avatar} className="user-avatar">${currentUser.initials}</${Avatar}><div className="sider-footer-copy"><strong>${currentUser.name}</strong><span>${currentUser.role}</span></div></${Space}></div>
+        </${Sider}>
+        <${Layout} className="app-main">
+          <${Header} className="app-header">
+            <${Breadcrumb} items=${(breadcrumbs[page] || breadcrumbs.config).map(title => ({ title }))}/>
+            ${page === 'tracking' ? html`<${Select} className="task-switcher" aria-label="切换当前任务" value=${currentKey} onChange=${value => setCurrentKey(value)} options=${tasks.map(task => ({ value: task.key, label: `${task.name} · ${statusMap[task.status].label}` }))}/>` : null}
+          </${Header}>
+          <${Content} className="page-content">${renderPage()}</${Content}>
+        </${Layout}>
+      </${Layout}>
+
+      <${Drawer}
+        title="绑定发布内容"
+        width=${520}
+        open=${!!quickBindingCreator}
+        onClose=${closeQuickBinding}
+        maskClosable=${!quickBindingSaving}
+        footer=${html`<div className="quick-bind-footer"><${Button} onClick=${closeQuickBinding} disabled=${quickBindingSaving}>取消</${Button}><${Button} type="primary" onClick=${submitQuickBinding} loading=${quickBindingSaving}>确认绑定</${Button}></div>`}
+      >
+        ${quickBindingCreator ? html`<div className="quick-bind-panel">
+          <div className="quick-bind-creator">
+            <${Avatar} className="user-avatar">${(quickBindingProfile?.name || quickBindingCreator).slice(0, 2).toUpperCase()}</${Avatar}>
+            <div><strong>${quickBindingProfile?.name || quickBindingCreator}</strong><span>${quickBindingCreator} · ${quickBindingProfile?.platform || ''} / ${quickBindingProfile?.market || ''}</span></div>
+            <${Tag}>${getBoundCount(quickBindingCreator)} 条已绑定</${Tag}>
+          </div>
+          <${Text} type="secondary">粘贴该达人已发布的内容链接。同一达人可以一次绑定多条，绑定后将进入 Tracking。</${Text}>
+          <div className="quick-bind-list">
+            ${quickBindingRows.map((row, index) => html`<div className="quick-bind-row" key=${row.key}>
+              <${Form.Item} label=${`发布内容链接 ${index + 1}`} validateStatus=${row.error ? 'error' : ''} help=${row.error || null}>
+                <${Input} value=${row.url} status=${row.error ? 'error' : undefined} placeholder="粘贴 TikTok / Instagram / YouTube 发布链接" onChange=${event => updateQuickBindingRow(row.key, { url: event.target.value, error: '' })} onBlur=${() => { if (row.url && !isValidUrl(row.url)) updateQuickBindingRow(row.key, { error: '请输入有效的 HTTP/HTTPS 链接' }); }} />
+              </${Form.Item}>
+              <${Button} className="quick-bind-remove" icon=${html`<${CloseOutlined}/>`} aria-label=${`删除第 ${index + 1} 条链接`} disabled=${quickBindingRows.length === 1 || quickBindingSaving} onClick=${() => removeQuickBindingRow(row.key)} />
+            </div>`)}
+          </div>
+          <${Button} icon=${html`<${PlusOutlined}/>`} onClick=${addQuickBindingRow} disabled=${quickBindingSaving}>添加另一条链接</${Button}>
+        </div>` : null}
+      </${Drawer}>
+
+      <${Drawer} title="达人依据" width=${440} open=${!!evidence} onClose=${() => setEvidenceId(null)}>
+        ${evidence ? html`<div className="drawer-stack"><div><${Title} level=${4}>${evidence.id}</${Title}><${Space}><${Tag} color="success">${evidence.score} 分</${Tag}><${Tag}>${evidence.platform} / ${evidence.market}</${Tag}></${Space}></div><${Paragraph}>${evidence.reason}</${Paragraph}><${Card} size="small" title="证据摘要"><ul>${evidence.evidence.map(item => html`<li key=${item}>${item}</li>`)}</ul></${Card}></div>` : null}
+      </${Drawer}>
+
+      <${Drawer}
+        title=${libraryDetail?.evaluationKey ? '编辑合作评价' : '填写合作评价'}
+        width=${480}
+        open=${!!libraryDetail}
+        onClose=${closeLibraryEvaluation}
+        maskClosable=${!evaluationSaving}
+        closable=${!evaluationSaving}
+        keyboard=${!evaluationSaving}
+        footer=${html`<div className="quick-bind-footer"><${Button} onClick=${closeLibraryEvaluation} disabled=${evaluationSaving}>取消</${Button}><${Button} type="primary" onClick=${saveLibraryEvaluation} loading=${evaluationSaving}>保存评价</${Button}></div>`}
+      >
+        ${libraryDetail ? html`<div className="drawer-stack">
+          <div className="library-profile-head">
+            <${Avatar} size=${48} className="user-avatar">${libraryDetail.name.slice(0, 2).toUpperCase()}</${Avatar}>
+            <div><${Title} level=${4}>${libraryDetail.name}</${Title}><${Text} type="secondary">${libraryDetail.handle} · ${libraryDetail.platform} / ${libraryDetail.market}</${Text}></div>
+            <${Button} type="link" size="small" href=${libraryDetail.accountUrl} target="_blank" rel="noopener noreferrer" icon=${html`<${ExportOutlined}/>`}>主页</${Button}>
+          </div>
+          <div className="library-source-summary"><div><span>来源任务</span><strong>${libraryDetail.sourceTask}</strong></div><div><span>已绑定内容</span><strong>${libraryDetail.contentCount} 条</strong></div></div>
+          <${Form} form=${evaluationForm} layout="vertical">
+            <${Form.Item} name="result" label="合作结论" rules=${[{ required: true, message: '请选择合作结论' }]}>
+              <${Select} placeholder="选择合作结论" options=${evaluationOptions.map(({ value, label }) => ({ value, label }))} />
+            </${Form.Item}>
+            <${Form.Item} name="tags" label="评价标签">
+              <${Select} mode="multiple" allowClear placeholder="选择评价标签" options=${evaluationTagOptions} />
+            </${Form.Item}>
+            <${Form.Item} name="note" label="补充评价">
+              <${Input.TextArea} rows=${5} maxLength=${500} showCount placeholder="补充沟通、交付或内容质量情况" />
+            </${Form.Item}>
+          </${Form}>
+          ${libraryDetail.evaluatedAt ? html`<${Text} type="secondary">上次由 ${libraryDetail.evaluatedBy} 于 ${libraryDetail.evaluatedAt} 更新</${Text}>` : null}
+        </div>` : null}
+      </${Drawer}>
+
+      <${Modal} title="批量上传发布链接" width=${680} open=${batchOpen} onCancel=${() => setBatchOpen(false)} okText="导入可用记录" cancelText="取消" okButtonProps=${{ disabled: !batchValid }} onOk=${importBatch}>
+        <div className="batch-inputs">
+          <div className="batch-upload-box"><${Upload} accept=".csv,text/csv" beforeUpload=${readCsv} showUploadList=${false}><${Button} icon=${html`<${UploadOutlined}/>`}>选择 CSV</${Button}></${Upload}><${Text} type="secondary">或在下方粘贴多行“达人 ID,发布链接”</${Text}></div>
+          <${Input.TextArea} aria-label="批量数据" rows=${7} value=${batchText} onChange=${event => { setBatchText(event.target.value); setBatchRows([]); }} placeholder=${'CREATOR-001,https://www.tiktok.com/@creator/video/123\nCREATOR-002,https://www.instagram.com/reel/abc'} />
+          <${Space} wrap><${Button} onClick=${() => parseBatch(batchText)}>校验并预览</${Button}>${batchRows.length ? html`<${Text}>共 ${batchRows.length} 条：${batchValid} 条可导入，${batchRows.length - batchValid} 条需要修正</${Text}>` : null}</${Space}>
+          ${batchRows.length ? html`<div className="batch-preview"><${Table} columns=${batchColumns} dataSource=${batchRows} rowKey="key" pagination=${false} size="small" scroll=${{x:560}}/></div>` : null}
+        </div>
+      </${Modal}>
+
+      <${Drawer} title="Tracking 内容详情" width=${480} open=${!!trackingDetail} onClose=${() => setTrackingDetail(null)}>
+        ${trackingDetail ? html`<div className="drawer-stack"><div><${Title} level=${4}>${trackingDetail.title}</${Title}><${Text} type="secondary">${creatorProfiles[trackingDetail.creator]?.handle} · ${trackingDetail.platform}</${Text}></div><div className="detail-grid">${['D1','D3','D7'].map(cp => html`<div className="detail-cell" key=${cp}><span>${cp} 播放</span><strong>${formatNumber(getMetric(trackingDetail,cp)?.views)}</strong></div>`)}</div><${Card} size="small" title="发布链接"><${Text} copyable=${{text:trackingDetail.url}}>${trackingDetail.url}</${Text}></${Card}><${Card} size="small" title="该内容评论关键词"><${TrackingWordCloud} compact=${true} words=${buildTrackingWords(trackingDetail.comments || [])}/></${Card}><${Card} size="small" title="代表性评论">${trackingDetail.comments?.length ? html`<div className="comment-list">${trackingDetail.comments.map((comment,index)=>html`<div className="comment-row" data-sentiment=${comment.sentiment} key=${index}>${comment.text}</div>`)}</div>` : html`<${Empty} image=${Empty.PRESENTED_IMAGE_SIMPLE} description="暂无评论数据"/>`}</${Card}></div>` : null}
+      </${Drawer}>
+    `;
+  }
+
+  function Root() {
+    return html`<${ConfigProvider} theme=${theme}><${AntApp}><${Workbench}/></${AntApp}></${ConfigProvider}>`;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
+})();
+
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+

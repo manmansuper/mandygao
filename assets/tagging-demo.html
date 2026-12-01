@@ -1,0 +1,1847 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grow 内容标签中心 Demo</title>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    /* Hallmark · component: unified upload flow · genre: operational · theme: existing Grow
+     * pre-emit critique: P5 H5 E4 S5 R5 V4
+     * states: default · hover · focus · active · disabled · loading · error · success
+     * contrast: pass
+     */
+    :root {
+      --bg: #f3f5fb;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fd;
+      --primary: #6c3ce8;
+      --primary-strong: #5630d6;
+      --primary-soft: #eee8ff;
+      --text: #202334;
+      --muted: #7e859b;
+      --border: #e5e8f0;
+      --border-strong: #d5daea;
+      --green: #159a74;
+      --green-soft: #e0f7ee;
+      --amber: #c47a09;
+      --amber-soft: #fff3d6;
+      --red: #dc3c51;
+      --red-soft: #ffebee;
+      --blue: #3978d6;
+      --blue-soft: #e9f2ff;
+      --shadow-sm: 0 2px 8px rgba(31, 37, 64, 0.07);
+      --shadow-md: 0 16px 40px rgba(37, 42, 72, 0.14);
+      --radius: 8px;
+      --sidebar: 248px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
+    body { margin: 0; min-width: 320px; color: var(--text); background: var(--bg); font-size: 14px; }
+    button, input, select, textarea { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid rgba(108, 60, 232, 0.34);
+      outline-offset: 2px;
+    }
+    .hidden { display: none !important; }
+
+    .app { min-height: 100vh; display: grid; grid-template-columns: var(--sidebar) 1fr; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; padding: 0 4px 20px; color: var(--primary); }
+    .brand-mark { width: 31px; height: 31px; border: 5px solid currentColor; border-right-color: transparent; border-radius: 50%; position: relative; }
+    .brand-mark::after { content: ""; position: absolute; width: 13px; height: 5px; background: currentColor; right: -7px; top: 1px; transform: rotate(-25deg); border-radius: 2px; }
+    .brand-name { font-size: 30px; font-weight: 700; line-height: 1; }
+    .ai-task {
+      width: 100%;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+    .nav { display: grid; gap: 6px; }
+    .nav-button {
+      border: 0;
+      min-height: 42px;
+      border-radius: var(--radius);
+      background: transparent;
+      color: #3d4255;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      text-align: left;
+    }
+    .nav-button:hover { background: var(--surface-soft); }
+    .nav-button.active { background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
+    .nav-button .chevron { margin-left: auto; }
+    .nav-button svg, .ai-task svg, .icon-button svg { width: 17px; height: 17px; stroke-width: 1.8; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 22px 0 12px; }
+    .nav-submenu { display: grid; gap: 3px; margin: 0 0 4px 32px; }
+    .nav-subitem { min-height: 34px; border: 0; border-radius: 6px; background: transparent; color: #686f82; text-align: left; padding: 0 10px; font-size: 12px; }
+    .nav-subitem:hover { background: var(--surface-soft); }
+    .nav-subitem.active { background: #f5f1ff; color: var(--primary-strong); font-weight: 600; }
+    .history-title { color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 0 8px 10px; font-size: 13px; }
+    .history-list { display: grid; gap: 2px; overflow: hidden; }
+    .history-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px; color: #4d5366; font-size: 13px; }
+    .profile { margin-top: auto; height: 44px; border: 1px solid var(--border); border-radius: 22px; display: flex; align-items: center; padding: 0 10px; gap: 9px; }
+    .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); font-weight: 700; font-size: 11px; }
+    .profile .globe { margin-left: auto; color: var(--muted); }
+
+    .workspace { padding: 12px; min-width: 0; }
+    .page-shell { min-height: calc(100vh - 24px); background: var(--surface); border: 1px solid #e1e5f2; border-radius: 16px; box-shadow: 0 0 0 10px rgba(222, 228, 249, 0.58); overflow: hidden; }
+    .page-head { height: 74px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid var(--border); background: #fbfcff; }
+    .page-title { display: flex; align-items: center; gap: 12px; }
+    .title-icon { width: 40px; height: 40px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--primary); display: grid; place-items: center; }
+    .title-icon svg { width: 21px; height: 21px; }
+    .page-title h1 { margin: 0 0 4px; font-size: 16px; color: var(--primary-strong); font-weight: 700; }
+    .page-title p { margin: 0; color: var(--muted); font-size: 12px; }
+    .head-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-button { width: 34px; height: 34px; border-radius: var(--radius); border: 1px solid #dedff2; background: var(--surface); color: var(--primary); display: grid; place-items: center; }
+    .icon-button:hover { background: var(--primary-soft); }
+    .upload-button { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .team-select { height: 34px; border: 1px solid #d9d4f7; border-radius: var(--radius); color: var(--primary-strong); background: var(--surface); padding: 0 10px; min-width: 124px; }
+
+    .content { padding: 14px; }
+    .library-layout { display: block; }
+    .filter-panel { position: relative; border: 1px solid var(--border); background: #fbfcff; border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+    .library-results { min-width: 0; }
+    .filter-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; }
+    .filter-heading { min-width: 0; }
+    .filter-heading h2 { margin: 0; font-size: 15px; }
+    .field label { display: block; color: #636a7d; margin-bottom: 6px; font-size: 12px; }
+    .filter-select { width: 100%; height: 36px; border: 1px solid var(--border-strong); border-radius: 7px; color: var(--primary-strong); background: var(--surface); padding: 0 34px 0 10px; }
+    .filter-actions { display: flex; gap: 8px; }
+    .button { min-height: 36px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--surface); color: #4a5165; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .button.danger { color: var(--red); border-color: #f0b8c0; }
+    .button.ghost-purple { border-color: #cfc3ff; color: var(--primary-strong); }
+    .button:hover { filter: brightness(0.98); }
+    .filter-stack { border-top: 1px solid var(--border); }
+    .filter-group { padding: 14px 0; }
+    .filter-group + .filter-group { border-top: 1px solid var(--border); }
+    .filter-group-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .filter-group-title { color: #343a4d; font-size: 13px; font-weight: 700; }
+    .filter-group-hint { color: var(--muted); font-size: 11px; }
+    .filter-group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .cascade-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .cascade-summary { min-width: 0; min-height: 42px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: #3f4759; padding: 7px 9px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr 1fr; text-align: left; }
+    .cascade-summary:hover { border-color: #c5b8f8; background: #fcfbff; }
+    .cascade-summary span { grid-column: 1; font-size: 12px; font-weight: 600; }
+    .cascade-summary small { grid-column: 1; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cascade-summary b { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: #9ba4b3; font-size: 16px; font-weight: 400; }
+    .cascade-summary.active { border-color: #b9a9f4; color: var(--primary-strong); background: #fbfaff; }
+    .cascade-source { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+    .cascade-source.expanded { display: grid; }
+    .independent-group { padding-bottom: 2px; }
+    .filter-select:disabled { color: #a6adbc; background: #f1f3f7; border-color: #e3e6ed; cursor: not-allowed; }
+    .more-tags { border-top: 1px dashed var(--border-strong); margin-top: 12px; padding-top: 4px; }
+    .business-toggle { width: 100%; min-height: 36px; border: 0; background: transparent; color: #4f5669; padding: 0; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .business-toggle:hover { color: var(--primary-strong); }
+    .business-toggle svg { width: 16px; height: 16px; }
+    .business-tag-panel { padding-bottom: 2px; }
+    .tag-filter-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: 10px; min-height: 38px; padding: 5px 0; }
+    .tag-filter-row + .tag-filter-row { border-top: 1px solid #eef0f6; }
+    .tag-filter-label { min-height: 28px; display: flex; align-items: center; color: #5f6678; font-size: 12px; }
+    .tag-filter-values { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .tag-option { min-height: 28px; border: 1px solid transparent; background: #f0f2f7; color: #586074; border-radius: 14px; padding: 0 10px; font-size: 12px; }
+    .tag-option:hover { background: #e9eaf1; }
+    .tag-option.active { color: var(--primary-strong); background: var(--primary-soft); border-color: #d7ccff; }
+    .tag-option .count { margin-left: 5px; color: var(--primary); font-weight: 700; }
+    .quick-chip { min-height: 28px; border: 1px solid transparent; background: #f0f2f7; color: #586074; border-radius: 14px; padding: 0 10px; font-size: 12px; }
+    .quick-chip.active { color: var(--primary-strong); background: var(--primary-soft); border-color: #d7ccff; }
+    .quick-chip .count { margin-left: 5px; color: var(--primary); font-weight: 700; }
+    .filter-launcher-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .filter-launcher { min-width: 0; min-height: 48px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); color: #3f4759; padding: 7px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; text-align: left; }
+    .filter-launcher:hover { border-color: #c5b8f8; background: #fcfbff; }
+    .filter-launcher[aria-expanded="true"], .filter-launcher.active { border-color: #a994f2; background: #fbfaff; color: var(--primary-strong); }
+    .filter-launcher > span:first-child { grid-column: 1; font-size: 12px; font-weight: 700; }
+    .filter-launcher small { grid-column: 1; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .filter-launcher > i, .filter-launcher > b { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .filter-launcher > i { width: 16px; height: 16px; color: #929bad; }
+    .filter-count { min-width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; }
+    .filter-count:empty { display: none; }
+    .filter-workbench { margin-top: 10px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .filter-workbench-head { min-height: 42px; padding: 0 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .filter-workbench-head h3 { margin: 0; font-size: 13px; }
+    .workbench-close { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); display: grid; place-items: center; }
+    .workbench-close:hover { background: var(--surface-soft); color: var(--text); }
+    .workbench-close svg { width: 16px; height: 16px; }
+    .cascade-root-tabs { min-width: 0; display: flex; align-items: stretch; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: thin; }
+    .cascade-root-tab { min-width: 92px; height: 42px; flex: 0 0 auto; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #687084; padding: 0 14px; font-size: 12px; font-weight: 600; }
+    .cascade-root-tab:hover, .cascade-root-tab.preview { color: var(--primary-strong); background: #faf8ff; }
+    .cascade-root-tab.preview { border-bottom-color: var(--primary); }
+    .cascade-root-tab.has-selection::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--primary); vertical-align: 1px; }
+    .cascade-menu-body { min-height: 176px; max-height: 390px; overflow-y: auto; padding: 8px 12px 12px; }
+    .cascade-group-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; }
+    .cascade-group-row + .cascade-group-row { border-top: 1px solid #eef0f6; }
+    .cascade-group-title { min-height: 30px; display: flex; align-items: center; color: #4d5569; font-size: 12px; font-weight: 700; }
+    .cascade-tag-list { min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+    .cascade-tag { min-height: 30px; border: 1px solid #e0e3ec; border-radius: 6px; background: #f7f8fb; color: #555e72; padding: 0 10px; font-size: 12px; }
+    .cascade-tag:hover { border-color: #c9c0ef; background: #fbfaff; }
+    .cascade-tag[aria-pressed="true"] { border-color: #b9a9f4; background: var(--primary-soft); color: var(--primary-strong); }
+    .cascade-tag[aria-pressed="true"]::before { content: "✓"; margin-right: 5px; font-weight: 800; }
+    .facet-list { max-height: 430px; overflow-y: auto; }
+    .facet-row { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #eef0f6; }
+    .facet-row:last-child { border-bottom: 0; }
+    .facet-label { min-height: 30px; display: flex; align-items: center; color: #5f6678; font-size: 12px; font-weight: 600; }
+    .facet-values { display: flex; flex-wrap: wrap; gap: 7px; }
+    .facet-option { min-height: 30px; border: 1px solid #e0e3ec; border-radius: 6px; background: #f7f8fb; color: #555e72; padding: 0 10px; font-size: 12px; }
+    .facet-option:hover { border-color: #c9c0ef; background: #fbfaff; }
+    .facet-option[aria-pressed="true"] { border-color: #b9a9f4; background: var(--primary-soft); color: var(--primary-strong); }
+    .facet-option[aria-pressed="true"]::before { content: "✓"; margin-right: 5px; font-weight: 800; }
+    .filter-workbench-actions { min-height: 48px; padding: 8px 12px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .filter-path { min-width: 0; flex: 1; color: #687084; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .draft-filter-summary { border-top: 1px solid var(--border); padding: 9px 12px 0; }
+    .draft-filter-title { display: block; color: #687084; font-size: 11px; font-weight: 600; }
+    .draft-filter-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding: 7px 0 10px; }
+    .active-filter-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; padding-top: 10px; }
+    .active-filter-chips:empty { display: none; }
+    .active-filter-chip { min-height: 28px; border: 1px solid #ddd4ff; border-radius: 6px; background: #f4f0ff; color: #5b3dca; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+    .active-filter-chip button { width: 18px; height: 18px; border: 0; background: transparent; color: #7d69ca; padding: 0; display: grid; place-items: center; }
+    .active-filter-chip svg { width: 13px; height: 13px; }
+    .clear-chip { border-style: dashed; background: #fff; color: #697184; }
+    .filter-empty-state { margin-top: 10px; min-height: 220px; border: 1px dashed var(--border-strong); border-radius: var(--radius); background: #fbfcff; display: grid; place-items: center; text-align: center; color: var(--muted); }
+    .filter-empty-state strong { display: block; color: #4a5165; margin-bottom: 6px; }
+
+    .search-panel { margin: 14px 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; display: flex; gap: 10px; background: var(--surface); }
+    .semantic-search { flex: 1; height: 48px; border: 1px solid #dcd9ed; border-radius: 7px; background: #f8f7ff; padding: 0 16px; color: var(--text); }
+    .semantic-search::placeholder { color: #a5aabd; }
+    .send-button { width: 48px; height: 48px; border-radius: 50%; border: 0; color: #fff; background: var(--primary); box-shadow: 0 6px 16px rgba(108, 60, 232, 0.28); display: grid; place-items: center; }
+
+    .results-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; min-height: 28px; }
+    .results-title { font-weight: 600; }
+    .results-meta { color: var(--muted); font-size: 12px; }
+    .asset-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    .asset-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); min-width: 0; transition: transform 150ms ease, box-shadow 150ms ease; }
+    .asset-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .asset-thumb { position: relative; aspect-ratio: 1.5; overflow: hidden; background: #e9e6fa; }
+    .asset-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .asset-badge { position: absolute; top: 8px; left: 8px; border-radius: 12px; padding: 4px 7px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; }
+    .asset-status { position: absolute; right: 8px; top: 8px; border-radius: 12px; padding: 4px 7px; font-size: 11px; font-weight: 600; }
+    .asset-status.confirmed { color: var(--green); background: var(--green-soft); }
+    .asset-status.pending { color: var(--amber); background: var(--amber-soft); }
+    .asset-status.processing { color: var(--blue); background: var(--blue-soft); }
+    .asset-count { position: absolute; left: 8px; bottom: 8px; border-radius: 11px; padding: 3px 7px; color: #fff; background: rgba(32, 35, 52, 0.68); font-size: 11px; }
+    .asset-body { padding: 10px 10px 9px; }
+    .asset-name { height: 36px; line-height: 18px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; font-weight: 500; }
+    .tag-line { display: flex; gap: 5px; min-height: 24px; margin: 7px 0 6px; overflow: hidden; }
+    .tag { flex: 0 0 auto; padding: 3px 6px; border-radius: 4px; background: #f0f2f6; color: #6b7283; font-size: 10px; white-space: nowrap; }
+    .asset-footer { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .source-badge { color: var(--green); background: var(--green-soft); border-radius: 4px; padding: 3px 6px; font-size: 10px; font-weight: 600; }
+    .asset-footer .spacer { margin-left: auto; }
+    .mini-action { border: 0; background: transparent; color: var(--muted); padding: 2px; display: grid; place-items: center; }
+    .mini-action svg { width: 14px; height: 14px; }
+
+    .pagination { min-height: 48px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 14px; color: var(--muted); font-size: 12px; }
+    .page-number { min-width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text); }
+    .page-number.active { border-color: var(--primary); color: var(--primary); }
+
+    .toast { position: fixed; right: 24px; top: 24px; z-index: 90; min-width: 260px; border-radius: var(--radius); background: #25293a; color: #fff; box-shadow: var(--shadow-md); padding: 13px 16px; display: flex; gap: 10px; align-items: center; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(25, 29, 45, 0.46); display: grid; place-items: center; padding: 24px; }
+    .upload-modal { width: min(820px, 100%); max-height: calc(100vh - 48px); background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; overflow: hidden; }
+    .change-modal { width: min(760px, 100%); max-height: calc(100vh - 48px); background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; overflow: hidden; }
+    .change-modal-subtitle { margin: -7px 0 0; color: var(--muted); font-size: 12px; }
+    .change-modal-body { padding: 18px 22px 20px; overflow-y: auto; background: #fcfcfe; }
+    .change-field { display: grid; gap: 7px; margin-bottom: 18px; }
+    .change-field label { color: #5f6678; font-size: 12px; }
+    .change-value-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .change-value-head h3 { margin: 0 0 4px; font-size: 14px; }
+    .change-value-head p { margin: 0; color: var(--muted); font-size: 12px; }
+    .change-values { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .change-values-head, .change-value-row { display: grid; grid-template-columns: 1fr 1fr 42px; gap: 10px; align-items: center; }
+    .change-values-head { padding: 9px 12px; background: var(--surface-soft); color: #697084; font-size: 11px; }
+    .change-value-row { padding: 9px 12px; border-top: 1px solid var(--border); }
+    .change-value-input { width: 100%; height: 36px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 9px; color: var(--text); background: var(--surface); }
+    .change-value-input:focus { border-color: #b9a8ff; }
+    .remove-change-value { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--red); display: grid; place-items: center; }
+    .remove-change-value:hover { background: var(--red-soft); }
+    .change-empty-row { padding: 12px; border-top: 1px dashed #cfc3ff; background: #fbfaff; color: var(--muted); font-size: 12px; text-align: center; }
+    .change-review-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; border: 1px solid #f0dca8; border-radius: 6px; padding: 10px 11px; background: #fff8e6; color: #9a6c16; font-size: 11px; }
+    .change-validation { margin-top: 10px; }
+    .confirm-modal { width: min(420px, 100%); background: var(--surface); border-radius: 10px; box-shadow: var(--shadow-md); overflow: hidden; }
+    .confirm-body { padding: 20px 22px 22px; }
+    .confirm-body h3 { margin: 0 0 8px; font-size: 16px; }
+    .confirm-body p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .modal-head { min-height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+    .modal-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+    .close-button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; border-radius: 50%; }
+    .close-button:hover { background: var(--surface-soft); color: var(--text); }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0 22px; min-height: 58px; }
+    .step { display: flex; align-items: center; gap: 9px; color: #adb2c0; font-weight: 600; position: relative; }
+    .step:first-child::after { content: ""; height: 2px; background: var(--primary); position: absolute; left: 116px; right: 24px; top: 13px; }
+    .step-number { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #d9ddea; display: grid; place-items: center; background: var(--surface); font-size: 12px; z-index: 1; }
+    .step.complete .step-number, .step.active .step-number { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .step.active { color: var(--text); }
+    .modal-body { padding: 0 22px 20px; overflow-y: auto; background: #fcfcfe; }
+    .form-section { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .section-heading h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .ai-ready { display: inline-flex; align-items: center; gap: 5px; color: var(--green); background: var(--green-soft); border-radius: 12px; padding: 4px 8px; font-size: 11px; white-space: nowrap; }
+    .file-summary { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; }
+    .file-preview { width: 96px; aspect-ratio: 1.5; border-radius: 6px; overflow: hidden; background: #e9e6fa; }
+    .file-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .file-name { font-weight: 600; margin-bottom: 5px; }
+    .file-meta { color: var(--muted); font-size: 12px; }
+    .file-status { color: var(--green); font-size: 12px; display: flex; gap: 5px; align-items: center; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-field label { display: block; margin-bottom: 6px; color: #5f6678; font-size: 12px; }
+    .required { color: var(--red); }
+    .form-control { width: 100%; height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; padding: 0 10px; color: var(--text); background: var(--surface); }
+    textarea.form-control { height: 72px; padding-top: 9px; resize: vertical; }
+    .parsed-results .section-heading { margin-bottom: 14px; }
+    .result-subsection h4, .candidate-group h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+    .parsed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .parsed-field { min-height: 56px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-soft); padding: 8px 10px; display: grid; align-content: center; gap: 4px; }
+    .parsed-field.project { grid-column: span 2; }
+    .parsed-field span { color: var(--muted); font-size: 11px; }
+    .parsed-value { color: var(--text); font-size: 13px; font-weight: 600; }
+    .candidate-group { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+    .candidate-group:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+    .candidate-group h4 { display: flex; align-items: center; gap: 7px; }
+    .candidate-group h4::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--primary); }
+    .candidate-group .dimension-row { padding: 11px 0; border-top: 1px solid var(--border); }
+    .candidate-group .dimension-row:nth-of-type(2) { border-top: 0; padding-top: 0; }
+    .dimension-row { display: grid; grid-template-columns: 118px 1fr; gap: 12px; align-items: start; }
+    .dimension-name { font-weight: 600; padding-top: 6px; }
+    .dimension-hint { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 3px; }
+    .candidate-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .candidate-chip { min-height: 30px; border: 1px solid var(--border); background: var(--surface); color: #5e6577; border-radius: 15px; padding: 0 11px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+    .candidate-chip::before { content: "+"; color: #a2a8b7; }
+    .candidate-chip.selected { color: var(--primary-strong); border-color: #c9baff; background: var(--primary-soft); }
+    .candidate-chip.selected::before { content: "✓"; color: var(--primary); }
+    .candidate-chip.ai::after { content: "AI"; color: var(--primary); background: var(--surface); border-radius: 4px; padding: 1px 4px; font-size: 9px; }
+    .validation-message { color: var(--red); background: var(--red-soft); border-radius: 6px; padding: 9px 10px; margin-top: 10px; font-size: 12px; }
+    .modal-footer { min-height: 62px; border-top: 1px solid var(--border); background: var(--surface); padding: 11px 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .footer-right { display: flex; gap: 9px; margin-left: auto; }
+    .upload-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .upload-steps .step { min-width: 0; font-size: 13px; }
+    .upload-steps .step::after { content: ""; height: 2px; background: var(--border); position: absolute; left: 100px; right: -9px; top: 13px; }
+    .upload-steps .step.complete::after { background: var(--primary); }
+    .upload-steps .step:last-child::after { display: none; }
+    .upload-steps .step:first-child::after { left: 100px; right: -9px; }
+    .upload-step-panel { display: none; min-height: 280px; padding-top: 2px; }
+    .upload-step-panel.active { display: block; }
+    .upload-section-head { margin: 0 0 16px; }
+    .upload-section-head h3 { margin: 0 0 5px; font-size: 15px; }
+    .upload-section-head h3:focus { outline: none; }
+    .upload-section-head p { margin: 0; color: var(--muted); font-size: 12px; }
+    .batch-fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .batch-field-group { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; background: var(--surface); }
+    .batch-field-group h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 14px; font-size: 14px; }
+    .batch-field-group h4 svg { width: 16px; height: 16px; color: var(--primary); }
+    .upload-field { margin-top: 12px; }
+    .upload-field:first-of-type { margin-top: 0; }
+    .upload-field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+    .manual-model-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .text-action { border: 0; background: transparent; color: var(--primary); padding: 6px 0; font-size: 12px; white-space: nowrap; }
+    .source-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+    .source-tab { min-width: 0; min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .source-tab svg { width: 16px; height: 16px; }
+    .source-tab:hover { color: var(--text); background: var(--surface-soft); }
+    .source-tab:active { transform: translateY(1px); }
+    .source-tab.active { border-bottom-color: var(--primary); color: var(--primary-strong); font-weight: 600; background: var(--surface); }
+    .source-tab:disabled { cursor: not-allowed; opacity: 0.45; }
+    .source-tab.is-loading { color: var(--blue); }
+    .source-tab.is-error { color: var(--red); border-bottom-color: var(--red); }
+    .source-tab.is-success { color: var(--green); border-bottom-color: var(--green); }
+    .source-panel { display: none; padding-top: 14px; }
+    .source-panel.active { display: block; }
+    .upload-dropzone { min-height: 142px; border: 1px dashed var(--border-strong); border-radius: var(--radius); display: grid; place-items: center; padding: 18px; text-align: center; background: var(--surface-soft); }
+    .upload-dropzone:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .dropzone-inner { display: grid; justify-items: center; gap: 8px; color: var(--muted); }
+    .dropzone-inner > svg { width: 28px; height: 28px; color: var(--primary); }
+    .dropzone-inner strong { color: var(--text); font-size: 13px; }
+    .source-input-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; background: var(--surface); }
+    .source-input-card label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+    .source-input-card .form-control + label { margin-top: 12px; }
+    .source-actions { min-height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .source-error { margin-right: auto; color: var(--red); font-size: 12px; }
+    .upload-file-list { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .upload-list-head { min-height: 36px; padding: 8px 10px; background: var(--surface-soft); color: var(--muted); display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+    .upload-file-row { display: grid; grid-template-columns: minmax(0, 1.5fr) 70px 70px 88px 30px; gap: 10px; align-items: center; min-height: 52px; padding: 8px 10px; border-top: 1px solid var(--border); }
+    .upload-file-name { min-width: 0; }
+    .upload-file-name strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .upload-file-name small, .upload-file-meta { color: var(--muted); font-size: 10px; }
+    .source-pill { justify-self: start; border-radius: 10px; background: var(--surface-soft); color: var(--muted); padding: 3px 7px; font-size: 10px; }
+    .file-ready { color: var(--green); font-size: 11px; }
+    .remove-upload-file { width: 28px; height: 28px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); display: grid; place-items: center; }
+    .remove-upload-file:hover { background: var(--red-soft); color: var(--red); }
+    .upload-empty { min-height: 64px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+    .upload-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .upload-summary-item { min-width: 0; border: 1px solid var(--border); border-radius: 6px; padding: 9px 10px; background: var(--surface-soft); }
+    .upload-summary-item span { display: block; color: var(--muted); font-size: 10px; }
+    .upload-summary-item strong { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    .recognition-panel { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .recognition-panel-head { padding: 11px 12px; background: var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .recognition-panel-head h4 { margin: 0; font-size: 13px; }
+    .recognition-panel-head span { color: var(--muted); font-size: 10px; }
+    .recognition-table-wrap { overflow-x: auto; }
+    .recognition-table { width: 100%; min-width: 650px; border-collapse: collapse; }
+    .recognition-table th, .recognition-table td { padding: 10px 12px; border-top: 1px solid var(--border); text-align: left; font-size: 11px; }
+    .recognition-table th { color: var(--muted); background: var(--surface); font-weight: 500; }
+    .recognition-table td strong { display: block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recognition-value { color: var(--text); }
+    .upload-modal .button:active { transform: translateY(1px); }
+    .upload-modal button { white-space: nowrap; }
+    .upload-modal .button:disabled { cursor: not-allowed; opacity: 0.45; filter: none; }
+    .upload-modal .button.is-loading { color: var(--blue); border-color: var(--blue); }
+    .upload-modal .button.is-error { color: var(--red); border-color: var(--red); }
+    .upload-modal .button.is-success { color: var(--green); border-color: var(--green); }
+
+    .admin-content { padding: 16px; }
+    .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .admin-tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .admin-tab { min-height: 40px; border: 0; background: transparent; color: var(--muted); padding: 0 14px; border-bottom: 2px solid transparent; }
+    .admin-tab.active { color: var(--primary-strong); border-bottom-color: var(--primary); font-weight: 600; }
+    .tab-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--amber-soft); color: var(--amber); margin-left: 5px; font-size: 10px; }
+    .admin-filters { display: grid; grid-template-columns: 180px 180px 1fr auto; gap: 10px; margin-bottom: 14px; }
+    .admin-search { width: 100%; height: 36px; border: 1px solid var(--border-strong); border-radius: 7px; padding: 0 10px; }
+    .data-section { margin-bottom: 20px; }
+    .data-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 38px; }
+    .data-section-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .section-note { color: var(--muted); font-size: 12px; }
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .data-table th, .data-table td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table th { background: var(--surface-soft); color: #697084; font-size: 12px; font-weight: 500; }
+    .data-table td { font-size: 13px; }
+    .data-table tr:last-child td { border-bottom: 0; }
+    .dimension-title { font-weight: 600; margin-bottom: 3px; }
+    .dimension-code { color: var(--muted); font-size: 11px; }
+    .value-preview { display: flex; gap: 5px; flex-wrap: wrap; }
+    .scope-badge, .status-badge { display: inline-flex; align-items: center; min-height: 24px; border-radius: 12px; padding: 0 8px; font-size: 11px; }
+    .scope-badge.public { color: var(--blue); background: var(--blue-soft); }
+    .scope-badge.business { color: var(--primary-strong); background: var(--primary-soft); }
+    .status-badge.passed { color: var(--green); background: var(--green-soft); }
+    .status-badge.pending { color: var(--amber); background: var(--amber-soft); }
+    .status-badge.rejected { color: var(--red); background: var(--red-soft); }
+    .status-badge.withdrawn { color: #697084; background: #eef0f4; }
+    .row-action { border: 0; background: transparent; color: var(--primary); padding: 5px; }
+    .request-row { cursor: pointer; }
+    .request-row:hover td { background: #fbfaff; }
+    .request-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .request-actions { white-space: nowrap; }
+    .request-action { border: 0; background: transparent; color: var(--primary); padding: 5px 0; font-size: 12px; }
+    .request-action.danger { color: var(--red); }
+
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(25, 29, 45, 0.34); }
+    .review-drawer { position: absolute; right: 0; top: 0; bottom: 0; width: min(500px, 100%); background: var(--surface); box-shadow: -16px 0 36px rgba(35, 39, 64, 0.16); display: flex; flex-direction: column; }
+    .drawer-head { min-height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+    .drawer-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 20px; }
+    .review-summary { display: grid; grid-template-columns: 100px 1fr; gap: 12px 14px; }
+    .review-summary dt { color: var(--muted); }
+    .review-summary dd { margin: 0; color: var(--text); }
+    .change-box { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
+    .change-box h3 { margin: 0 0 10px; font-size: 14px; }
+    .change-value { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; background: var(--surface-soft); display: grid; gap: 7px; }
+    .change-value strong { font-weight: 600; }
+    .reject-panel { margin-top: 16px; }
+    .drawer-footer { min-height: 64px; border-top: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: flex-end; gap: 9px; }
+
+    @media (max-width: 1500px) {
+      .asset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1050px) {
+      :root { --sidebar: 78px; }
+      .brand-name, .nav-button span, .history-title span, .history-list, .profile .profile-name, .ai-task span { display: none; }
+      .brand, .nav-button, .ai-task { justify-content: center; }
+      .brand { padding-left: 0; padding-right: 0; }
+      .nav-button { padding: 0; }
+      .profile { justify-content: center; padding: 0; }
+      .profile .globe { display: none; }
+      .nav-submenu { margin-left: 0; }
+      .nav-subitem { font-size: 0; min-height: 34px; padding: 0; }
+      .nav-subitem::before { content: "标"; font-size: 12px; }
+      .filter-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-launcher-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .asset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-search { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 10px; flex-direction: row; align-items: center; gap: 8px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+      .brand { padding: 0 8px 0 0; }
+      .brand-mark { width: 27px; height: 27px; }
+      .ai-task, .history-title, .history-list, .sidebar-divider, .profile { display: none; }
+      .nav { display: flex; }
+      .nav-submenu { display: flex; margin: 0; }
+      .nav-button { min-width: 42px; }
+      .workspace { padding: 8px; }
+      .page-shell { min-height: calc(100vh - 76px); box-shadow: none; border-radius: 10px; }
+      .page-head { height: auto; min-height: 64px; padding: 10px 12px; }
+      .head-actions .icon-button:not(.upload-button), .team-select { display: none; }
+      .content { padding: 10px; }
+      .library-layout { grid-template-columns: 1fr; }
+      .filter-panel { position: static; }
+      .filter-panel-head { align-items: flex-start; flex-direction: column; }
+      .filter-actions { width: 100%; justify-content: stretch; }
+      .filter-actions .button { flex: 1; }
+      .filter-launcher-grid { grid-template-columns: 1fr; }
+      .cascade-root-tabs { padding: 0 6px; }
+      .cascade-root-tab { min-width: 84px; padding: 0 10px; }
+      .cascade-menu-body { min-height: 0; max-height: none; padding: 6px 10px 10px; }
+      .cascade-group-row { grid-template-columns: 1fr; gap: 7px; padding: 10px 0; }
+      .cascade-group-title { min-height: auto; }
+      .facet-list { max-height: none; }
+      .facet-row { grid-template-columns: 1fr; gap: 6px; }
+      .facet-label { min-height: auto; }
+      .filter-workbench-actions { flex-wrap: wrap; }
+      .filter-path { flex-basis: 100%; }
+      .tag-filter-row { grid-template-columns: 88px minmax(0, 1fr); gap: 6px; }
+      .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .asset-body { padding: 8px; }
+      .search-panel { padding: 7px; }
+      .semantic-search { min-width: 0; }
+      .modal-backdrop { padding: 0; align-items: end; }
+      .upload-modal { max-height: 96vh; border-radius: 10px 10px 0 0; }
+      .change-modal { max-height: 96vh; border-radius: 10px 10px 0 0; }
+      .modal-head { padding: 0 14px; }
+      .steps { padding: 0 14px; }
+      .modal-body { padding: 0 14px 14px; }
+      .change-modal-body { padding: 14px; }
+      .modal-footer { padding: 10px 14px; }
+      .upload-steps { gap: 8px; }
+      .upload-steps .step { gap: 6px; font-size: 11px; }
+      .upload-steps .step::after, .upload-steps .step:first-child::after { left: 79px; right: -4px; }
+      .batch-fieldset, .upload-summary { grid-template-columns: 1fr; }
+      .upload-step-panel { min-height: 0; }
+      .source-tab { font-size: 11px; }
+      .source-tab svg { display: none; }
+      .upload-file-row { grid-template-columns: minmax(0, 1fr) auto 28px; gap: 7px; }
+      .upload-file-row .source-pill { grid-column: 2; grid-row: 1; }
+      .upload-file-row .upload-file-meta { grid-column: 1; grid-row: 2; }
+      .upload-file-row .file-ready { grid-column: 2; grid-row: 2; }
+      .upload-file-row .remove-upload-file { grid-column: 3; grid-row: 1 / span 2; }
+      .recognition-table { min-width: 0; }
+      .recognition-table thead { display: none; }
+      .recognition-table tr { display: grid; grid-template-columns: 1fr 1fr; padding: 9px 10px; border-top: 1px solid var(--border); }
+      .recognition-table td { border: 0; padding: 3px 2px; }
+      .recognition-table td:first-child { grid-column: 1 / -1; }
+      .form-grid, .file-summary { grid-template-columns: 1fr; }
+      .parsed-grid { grid-template-columns: 1fr; }
+      .parsed-field.project { grid-column: auto; }
+      .file-preview { width: 100%; max-height: 150px; }
+      .file-status { justify-self: start; }
+      .dimension-row { grid-template-columns: 1fr; gap: 8px; }
+      .change-values-head { display: none; }
+      .change-value-row { grid-template-columns: 1fr 30px; gap: 8px; padding: 10px; }
+      .change-value-row .change-value-input + .change-value-input { grid-column: 1; }
+      .change-value-row .remove-change-value { grid-column: 2; grid-row: 1 / span 2; }
+      .admin-toolbar { align-items: flex-start; flex-direction: column; }
+      .admin-filters { grid-template-columns: 1fr; }
+      .admin-search { grid-column: auto; }
+      .data-table th:nth-child(3), .data-table td:nth-child(3), .data-table th:nth-child(4), .data-table td:nth-child(4) { display: none; }
+    }
+    @media (max-width: 430px) {
+      .asset-grid { grid-template-columns: 1fr; }
+      .filter-group-grid { grid-template-columns: 1fr; }
+      .tag-filter-row { grid-template-columns: 1fr; gap: 5px; padding: 8px 0; }
+      .tag-filter-label { min-height: auto; font-weight: 600; }
+      .page-title p { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .source-tab, .upload-modal .button { transition-duration: 50ms; }
+      .source-tab:active, .upload-modal .button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand" aria-label="Grow">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Grow</span>
+      </div>
+      <button class="ai-task"><i data-lucide="plus"></i><span>AI任务</span></button>
+      <nav class="nav">
+        <button class="nav-button"><i data-lucide="video"></i><span>社媒监控</span></button>
+        <button class="nav-button active" data-view="library"><i data-lucide="archive"></i><span>素材库</span></button>
+        <div class="nav-submenu" id="librarySubmenu"><button class="nav-subitem" data-view="tag-management">标签管理</button></div>
+        <button class="nav-button" id="moreNav"><i data-lucide="layout-grid"></i><span>更多</span><i class="chevron" data-lucide="chevron-down"></i></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="history-title"><i data-lucide="message-square"></i><span>历史会话</span></div>
+      <div class="history-list">
+        <div class="history-item">生成一段itel的手机视频脚本</div>
+        <div class="history-item">帮我分析最近GMV最高的达人</div>
+        <div class="history-item">预测下个月潜在爆款商品</div>
+      </div>
+      <div class="profile"><span class="avatar" id="profileAvatar">高</span><span class="profile-name" id="profileName">高雯</span><i class="globe" data-lucide="globe-2"></i></div>
+    </aside>
+
+    <main class="workspace">
+      <section class="page-shell" id="libraryView">
+        <header class="page-head">
+          <div class="page-title">
+            <div class="title-icon"><i data-lucide="layers-3"></i></div>
+            <div><h1>素材库</h1><p>素材分类管理与检索</p></div>
+          </div>
+          <div class="head-actions">
+            <button class="icon-button" aria-label="列表视图"><i data-lucide="list"></i></button>
+            <button class="icon-button" aria-label="任务记录"><i data-lucide="clock-3"></i></button>
+            <button class="icon-button" aria-label="云端同步"><i data-lucide="cloud"></i></button>
+            <button class="icon-button upload-button" id="openUpload" aria-label="上传素材"><i data-lucide="plus"></i></button>
+            <select class="team-select" aria-label="事业部"><option>Tecno事业部</option><option>Oraimo事业部</option></select>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="library-layout">
+          <section class="filter-panel" aria-label="结构化标签筛选">
+            <div class="filter-panel-head">
+              <div class="filter-heading">
+                <h2>标签筛选</h2>
+              </div>
+              <div class="filter-actions"><button class="button ghost-purple" id="clearFilters"><i data-lucide="rotate-ccw"></i>清除筛选</button></div>
+            </div>
+
+            <div class="filter-launcher-grid" id="publicFilterGrid">
+              <button class="filter-launcher" type="button" data-filter-type="location" data-cascade-trigger="location" aria-controls="filterWorkbench" aria-expanded="false"><span>国家 / 地区</span><small>地区 / 国家</small><b class="filter-count" data-filter-count="location"></b></button>
+              <button class="filter-launcher" type="button" data-filter-type="product" data-cascade-trigger="product" aria-controls="filterWorkbench" aria-expanded="false"><span>产品</span><small>品牌 / 产品 / 机型</small><b class="filter-count" data-filter-count="product"></b></button>
+              <button class="filter-launcher" id="openFacetPanel" type="button" data-filter-type="facets" aria-controls="filterWorkbench" aria-expanded="false"><span>更多筛选</span><small>内容、项目、属性、人物与语言</small><b class="filter-count" data-filter-count="facets"></b></button>
+            </div>
+            <div class="draft-filter-summary hidden" id="draftFilterSummary"><span class="draft-filter-title">已选条件</span><div class="draft-filter-chips" id="draftFilterChips" aria-live="polite"></div></div>
+
+            <section class="filter-workbench hidden" id="filterWorkbench" aria-labelledby="filterWorkbenchTitle">
+              <header class="filter-workbench-head"><h3 id="filterWorkbenchTitle">选择筛选条件</h3><button class="workbench-close" id="filterWorkbenchClose" type="button" aria-label="关闭筛选"><i data-lucide="x"></i></button></header>
+              <nav class="cascade-root-tabs hidden" id="cascadeRootTabs" aria-label="一级分类"></nav>
+              <div class="cascade-menu-body hidden" id="cascadeMenuBody"></div>
+              <div class="facet-list hidden" id="facetMenuBody">
+                <div class="facet-row" data-facet="content-category"><div class="facet-label">内容大类</div><div class="facet-values"><button class="facet-option" data-value="product-video" aria-pressed="false">Product Video</button><button class="facet-option" data-value="kv-poster" aria-pressed="false">KV Poster</button><button class="facet-option" data-value="social-cover" aria-pressed="false">Social Media Cover</button><button class="facet-option" data-value="product-photo" aria-pressed="false">Product Photo</button></div></div>
+                <div class="facet-row" data-facet="project-name"><div class="facet-label">项目名称</div><div class="facet-values"><button class="facet-option" data-value="CAMON 40" aria-pressed="false">CAMON 40</button><button class="facet-option" data-value="POVA 7" aria-pressed="false">POVA 7</button><button class="facet-option" data-value="MEGABOOK S14" aria-pressed="false">MEGABOOK S14</button><button class="facet-option" data-value="MWC25" aria-pressed="false">MWC25</button></div></div>
+                <div class="facet-row" data-facet="project-category"><div class="facet-label">项目类别</div><div class="facet-values"><button class="facet-option" data-value="GTM" aria-pressed="false">GTM</button><button class="facet-option" data-value="PR" aria-pressed="false">PR</button></div></div>
+                <div class="facet-row" data-facet="market-attribute"><div class="facet-label">市场属性</div><div class="facet-values"><button class="facet-option" data-value="Global" aria-pressed="false">Global</button><button class="facet-option" data-value="New Market" aria-pressed="false">New Market</button><button class="facet-option" data-value="东非" aria-pressed="false">东非</button><button class="facet-option" data-value="印度" aria-pressed="false">印度</button></div></div>
+                <div class="facet-row" data-facet="content-theme"><div class="facet-label">内容主题</div><div class="facet-values"><button class="facet-option" data-value="Camera" aria-pressed="false">Camera</button><button class="facet-option" data-value="Sports" aria-pressed="false">Sports</button><button class="facet-option" data-value="Gaming" aria-pressed="false">Gaming</button><button class="facet-option" data-value="Fashion" aria-pressed="false">Fashion</button><button class="facet-option" data-value="Battery" aria-pressed="false">Battery</button><button class="facet-option" data-value="Testimonial" aria-pressed="false">Testimonial</button></div></div>
+                <div class="facet-row" data-facet="asset-type"><div class="facet-label">素材类型</div><div class="facet-values"><button class="facet-option" data-value="video" aria-pressed="false">视频</button><button class="facet-option" data-value="image" aria-pressed="false">图片</button><button class="facet-option" data-value="directory" aria-pressed="false">图文</button></div></div>
+                <div class="facet-row" data-facet="orientation"><div class="facet-label">画面方向</div><div class="facet-values"><button class="facet-option" data-value="vertical" aria-pressed="false">竖版</button><button class="facet-option" data-value="horizontal" aria-pressed="false">横版</button><button class="facet-option" data-value="square" aria-pressed="false">方形</button></div></div>
+                <div class="facet-row" data-facet="person-type"><div class="facet-label">人物类型</div><div class="facet-values"><button class="facet-option" data-value="Creator" aria-pressed="false">Creator</button><button class="facet-option" data-value="Student" aria-pressed="false">Student</button><button class="facet-option" data-value="Family" aria-pressed="false">Family</button><button class="facet-option" data-value="No Person" aria-pressed="false">No Person</button><button class="facet-option" data-value="Male" aria-pressed="false">Male</button><button class="facet-option" data-value="Female" aria-pressed="false">Female</button><button class="facet-option" data-value="Couple" aria-pressed="false">Couple</button></div></div>
+                <div class="facet-row" data-facet="language"><div class="facet-label">语言</div><div class="facet-values"><button class="facet-option" data-value="EN" aria-pressed="false">EN</button><button class="facet-option" data-value="FR" aria-pressed="false">FR</button><button class="facet-option" data-value="AR" aria-pressed="false">AR</button></div></div>
+                <div class="facet-row" data-facet="tag-status"><div class="facet-label">标签状态</div><div class="facet-values"><button class="facet-option" data-value="pending" aria-pressed="false">待确认</button><button class="facet-option" data-value="processing" aria-pressed="false">识别中</button><button class="facet-option" data-value="confirmed" aria-pressed="false">已完成</button></div></div>
+              </div>
+              <footer class="filter-workbench-actions"><span class="filter-path" id="filterDraftSummary">未选择筛选条件</span><button class="button" id="facetClear" type="button">清空草稿</button><button class="button" id="filterCancel" type="button">取消</button><button class="button primary" id="filterApply" type="button">应用</button></footer>
+            </section>
+
+            <div class="active-filter-chips" id="activeFilterChips" aria-live="polite"></div>
+          </section>
+
+          <div class="library-results">
+          <section class="search-panel">
+            <input class="semantic-search" placeholder="输入文本进行语义检索，例如：查找肯尼亚市场的竖版产品视频（Ctrl+Enter）">
+            <button class="send-button" aria-label="开始搜索"><i data-lucide="send-horizontal"></i></button>
+          </section>
+
+          <div class="results-bar"><span class="results-title">全部素材</span><span class="results-meta">共 33 条 · 仅展示已授权内容</span></div>
+          <section class="asset-grid" id="assetGrid" aria-label="素材列表">
+            <article class="asset-card" data-type="video" data-status="pending" data-location="east-africa/ke" data-product="tecno/camon/camon-40" data-content="product-video/full-version" data-project-name="CAMON 40" data-project-category="GTM" data-market-attribute="New Market|东非" data-content-theme="Camera" data-asset-type="video" data-orientation="horizontal" data-person-type="No Person" data-language="EN" data-tag-status="pending" id="primaryAsset">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80" alt="手机产品素材"><span class="asset-badge">视频</span><span class="asset-status pending">待确认</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">CAMON 40 Product Video</div><div class="tag-line"><span class="tag">AI建议 6项</span><span class="tag">16:9</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>18.0MB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button><button class="mini-action"><i data-lucide="pencil"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="confirmed" data-location="west-africa/ng" data-product="tecno/camon/camon-40-pro" data-content="social-cover/ai-intro-video" data-project-name="MWC25" data-project-category="PR" data-market-attribute="Global" data-content-theme="Testimonial" data-asset-type="directory" data-orientation="square" data-person-type="Creator" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80" alt="团队活动素材"><span class="asset-badge">目录</span><span class="asset-status confirmed">已完成</span><span class="asset-count">4个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Mar 6-MWC25 Awards</div><div class="tag-line"><span class="tag">PR</span><span class="tag">EN</span><span class="tag">4:5</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>11.1MB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button><button class="mini-action"><i data-lucide="pencil"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="video" data-status="processing" data-location="southern-africa/za" data-product="megabook/megabook/s14" data-content="product-video/full-version" data-project-name="MEGABOOK S14" data-project-category="GTM" data-market-attribute="Global" data-content-theme="Battery" data-asset-type="video" data-orientation="horizontal" data-person-type="No Person" data-language="EN" data-tag-status="processing">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80" alt="电脑产品素材"><span class="asset-badge">视频</span><span class="asset-status processing">识别中</span><span class="asset-count">5个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Mar 6-Day 4 笔电新品+live</div><div class="tag-line"><span class="tag">素材解析中</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>20.5MB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="confirmed" data-location="east-africa/ke" data-product="tecno/spark/spark-30" data-content="social-cover/ai-intro-video" data-project-name="CAMON 40" data-project-category="PR" data-market-attribute="东非" data-content-theme="Fashion" data-asset-type="directory" data-orientation="square" data-person-type="Creator" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=600&q=80" alt="社媒项目素材"><span class="asset-badge">目录</span><span class="asset-status confirmed">已完成</span><span class="asset-count">3个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Social Media Campaign</div><div class="tag-line"><span class="tag">Lifestyle</span><span class="tag">Creator</span><span class="tag">EN</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>5.7MB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="pending" data-location="west-africa/ng" data-product="tecno/camon/camon-40" data-content="kv-poster/countdown-poster" data-project-name="CAMON 40" data-project-category="PR" data-market-attribute="Global" data-content-theme="Camera" data-asset-type="image" data-orientation="square" data-person-type="No Person" data-language="EN" data-tag-status="pending">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=600&q=80" alt="产品评审素材"><span class="asset-badge">图片</span><span class="asset-status pending">待确认</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Feb 20-TECNO Updates</div><div class="tag-line"><span class="tag">AI建议 4项</span><span class="tag">4:5</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>540KB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="video" data-status="confirmed" data-location="east-africa/ug" data-product="tecno/pova/pova-7" data-content="product-video/ai-ksp-video" data-project-name="POVA 7" data-project-category="GTM" data-market-attribute="New Market|东非" data-content-theme="Gaming" data-asset-type="video" data-orientation="horizontal" data-person-type="Creator" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=600&q=80" alt="AI产品视频"><span class="asset-badge">视频</span><span class="asset-status confirmed">已完成</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">AI Auto Answer Demo</div><div class="tag-line"><span class="tag">Gaming</span><span class="tag">Horizontal</span></div><div class="asset-footer"><span class="source-badge">手动</span><span>6GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="confirmed" data-location="west-africa/gh" data-product="itel/a-series/a90" data-content="kv-poster/countdown-poster" data-project-name="MWC25" data-project-category="GTM" data-market-attribute="Global" data-content-theme="Fashion" data-asset-type="directory" data-orientation="square" data-person-type="Family" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80" alt="活动素材"><span class="asset-badge">目录</span><span class="asset-status confirmed">已完成</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Labour Day 2026</div><div class="tag-line"><span class="tag">Fashion</span><span class="tag">Family</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>1.8MB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="video" data-status="processing" data-location="west-africa/ng" data-product="tecno/camon/camon-40-pro" data-content="kv-poster/teaser-poster" data-project-name="MWC25" data-project-category="PR" data-market-attribute="Global" data-content-theme="Sports" data-asset-type="video" data-orientation="vertical" data-person-type="Creator" data-language="EN" data-tag-status="processing">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=600&q=80" alt="科技产品素材"><span class="asset-badge">视频</span><span class="asset-status processing">识别中</span><span class="asset-count">5个素材</span></div>
+              <div class="asset-body"><div class="asset-name">MWC25 Teaser Poster</div><div class="tag-line"><span class="tag">正在提取字幕</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>47.1GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="video" data-status="pending" data-location="east-africa/tz" data-product="tecno/pova/pova-7-pro" data-content="product-video/ai-ksp-video" data-project-name="POVA 7" data-project-category="GTM" data-market-attribute="New Market|东非" data-content-theme="Battery" data-asset-type="video" data-orientation="vertical" data-person-type="Creator" data-language="EN" data-tag-status="pending">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1484417894907-623942c8ee29?auto=format&fit=crop&w=600&q=80" alt="评测视频"><span class="asset-badge">视频</span><span class="asset-status pending">待确认</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">KSP Video 卖点视频</div><div class="tag-line"><span class="tag">AI建议 5项</span><span class="tag">9:16</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>2.3GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="confirmed" data-location="east-africa/ke" data-product="tecno/camon/camon-40" data-content="product-photo/sample-photo" data-project-name="CAMON 40" data-project-category="GTM" data-market-attribute="东非" data-content-theme="Camera" data-asset-type="image" data-orientation="square" data-person-type="No Person" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=600&q=80" alt="样张素材"><span class="asset-badge">图片</span><span class="asset-status confirmed">已完成</span><span class="asset-count">4个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Sample Photos</div><div class="tag-line"><span class="tag">Camera</span><span class="tag">Street</span><span class="tag">4K</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>4.17GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="video" data-status="confirmed" data-location="east-africa/ug" data-product="tecno/spark/spark-30" data-content="product-video/tutorial" data-project-name="POVA 7" data-project-category="GTM" data-market-attribute="New Market|东非" data-content-theme="Testimonial" data-asset-type="video" data-orientation="vertical" data-person-type="Creator" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" alt="创作者视频"><span class="asset-badge">视频</span><span class="asset-status confirmed">已完成</span><span class="asset-count">1个素材</span></div>
+              <div class="asset-body"><div class="asset-name">How to use 用机技巧视频</div><div class="tag-line"><span class="tag">Tutorial</span><span class="tag">Creator</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>2.31GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+            <article class="asset-card" data-type="image" data-status="confirmed" data-location="southern-africa/za" data-product="megabook/megabook/s14" data-content="product-photo/product-display" data-project-name="MEGABOOK S14" data-project-category="GTM" data-market-attribute="Global" data-content-theme="Battery" data-asset-type="directory" data-orientation="horizontal" data-person-type="No Person" data-language="EN" data-tag-status="confirmed">
+              <div class="asset-thumb"><img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=600&q=80" alt="科技产品展示"><span class="asset-badge">目录</span><span class="asset-status confirmed">已完成</span><span class="asset-count">5个素材</span></div>
+              <div class="asset-body"><div class="asset-name">Product Display Collection</div><div class="tag-line"><span class="tag">Product</span><span class="tag">Horizontal</span></div><div class="asset-footer"><span class="source-badge">网盘</span><span>83.8GB</span><span class="spacer"></span><button class="mini-action"><i data-lucide="download"></i></button></div></div>
+            </article>
+          </section>
+          <div class="filter-empty-state hidden" id="filterEmptyState"><div><strong>没有符合条件的素材</strong><span>请移除部分筛选条件或清除全部条件</span></div></div>
+          <div class="pagination"><span id="paginationCount">共12条</span><button class="page-number active">1</button><button class="page-number">2</button><button class="page-number">3</button><button class="page-number"><i data-lucide="chevron-right"></i></button></div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-shell hidden" id="tagManagementView">
+        <header class="page-head">
+          <div class="page-title">
+            <div class="title-icon"><i data-lucide="tags"></i></div>
+            <div><h1 id="tagManagementTitle">标签管理</h1><p id="tagManagementSubtitle">统一管理公共维度与事业部扩展维度</p></div>
+          </div>
+          <div class="head-actions"><button class="button ghost-purple" id="createChangeRequest"><i data-lucide="file-plus-2"></i>提交标签变更</button><select class="team-select"><option>Tecno事业部</option><option>Oraimo事业部</option></select></div>
+        </header>
+        <div class="admin-content">
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-admin-tab="dictionary">标签字典</button>
+            <button class="admin-tab" data-admin-tab="requests"><span id="requestTabLabel">标签变更申请</span><span class="tab-count" id="pendingCount">2</span></button>
+          </div>
+
+          <section id="dictionaryPanel">
+            <div class="admin-filters"><select class="filter-select"><option>全部归属</option><option>平台公共</option><option>事业部扩展</option></select><select class="filter-select"><option>全部状态</option><option>已发布</option><option>审核中</option><option>已停用</option></select><input class="admin-search" placeholder="搜索标签维度、编码或标签值"><button class="button"><i data-lucide="search"></i>查询</button></div>
+            <div class="data-section">
+              <div class="data-section-head"><h3>公共维度</h3><span class="section-note">由平台统一维护，事业部只读</span></div>
+              <table class="data-table">
+                <thead><tr><th>标签维度</th><th>标签值预览</th><th>使用事业部</th><th>素材使用量</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td><div class="dimension-title">国家</div><div class="dimension-code">COUNTRY · 单选</div></td><td><div class="value-preview"><span class="tag">KE</span><span class="tag">TZ</span><span class="tag">UG</span><span class="tag">+3</span></div></td><td>全部事业部</td><td>1,284</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">查看</button></td></tr>
+                  <tr><td><div class="dimension-title">产品</div><div class="dimension-code">PRODUCT · 单选</div></td><td><div class="value-preview"><span class="tag">HOT70</span><span class="tag">CAMON</span><span class="tag">SPARK</span><span class="tag">+18</span></div></td><td>全部事业部</td><td>986</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">查看</button></td></tr>
+                  <tr><td><div class="dimension-title">内容主题</div><div class="dimension-code">CONTENT_THEME · 多选</div></td><td><div class="value-preview"><span class="tag">Camera</span><span class="tag">Sports</span><span class="tag">Gaming</span><span class="tag">+10</span></div></td><td>2个事业部</td><td>742</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">查看</button></td></tr>
+                  <tr><td><div class="dimension-title">人物类型</div><div class="dimension-code">PERSON_TYPE · 多选</div></td><td><div class="value-preview"><span class="tag">Creator</span><span class="tag">Family</span><span class="tag">No Person</span><span class="tag">+4</span></div></td><td>2个事业部</td><td>603</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">查看</button></td></tr>
+                  <tr><td><div class="dimension-title">素材类型 / 画面方向 / 语言</div><div class="dimension-code">SYSTEM METADATA</div></td><td><div class="value-preview"><span class="tag">Video</span><span class="tag">Vertical</span><span class="tag">EN</span></div></td><td>全部事业部</td><td>2,119</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">查看</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="data-section">
+              <div class="data-section-head"><h3>事业部维度</h3><span class="section-note">当前：Tecno事业部</span></div>
+              <table class="data-table">
+                <thead><tr><th>标签维度</th><th>标签值预览</th><th>归属</th><th>模板使用</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td><div class="dimension-title">项目类别</div><div class="dimension-code">PROJECT_TYPE · 单选</div></td><td><div class="value-preview"><span class="tag">GTM</span><span class="tag">PR</span></div></td><td><span class="scope-badge business">Tecno</span></td><td>2个模板</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">申请变更</button></td></tr>
+                  <tr><td><div class="dimension-title">内容大类</div><div class="dimension-code">CONTENT_CATEGORY · 单选</div></td><td><div class="value-preview"><span class="tag">Product Video</span><span class="tag">KV Poster</span><span class="tag">+13</span></div></td><td><span class="scope-badge business">Tecno</span></td><td>3个模板</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">申请变更</button></td></tr>
+                  <tr><td><div class="dimension-title">市场属性</div><div class="dimension-code">MARKET_ATTRIBUTE · 多选</div></td><td><div class="value-preview"><span class="tag">New Market</span></div></td><td><span class="scope-badge business">Tecno</span></td><td>1个模板</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">申请变更</button></td></tr>
+                  <tr><td><div class="dimension-title">内容小类</div><div class="dimension-code">CONTENT_SUBCATEGORY · 多选</div></td><td><div class="value-preview"><span class="tag">Full Version</span><span class="tag">FlashSnap</span><span class="tag">+9</span></div></td><td><span class="scope-badge business">Tecno</span></td><td>2个模板</td><td><span class="status-badge passed">已发布</span></td><td><button class="row-action">申请变更</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="requestsPanel" class="hidden">
+            <div class="request-tabs"><button class="quick-chip active" id="allRequestFilter">全部 4</button><button class="quick-chip">待审核 <span id="pendingFilterCount">2</span></button><button class="quick-chip">已通过 1</button><button class="quick-chip">已驳回 1</button></div>
+            <table class="data-table">
+              <thead><tr><th>申请内容</th><th>变更类型</th><th>申请事业部</th><th>申请人</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr class="request-row" data-request="creator-review" data-dimension="PERSON_TYPE" data-owner="other"><td><div class="dimension-title">人物类型新增标签值：Reviewer</div><div class="dimension-code">PERSON_TYPE / REVIEWER</div></td><td>新增标签值</td><td>Tecno</td><td>陈扬</td><td>07-17 10:24</td><td><span class="status-badge pending request-status">待审核</span></td><td class="request-actions"></td></tr>
+                <tr class="request-row" data-request="market-attribute" data-dimension="MARKET_ATTRIBUTE" data-owner="current"><td><div class="dimension-title">市场属性新增标签值：Mature Market</div><div class="dimension-code">MARKET_ATTRIBUTE / MATURE_MARKET</div></td><td>新增标签值</td><td>Tecno</td><td>高雯</td><td>07-17 09:18</td><td><span class="status-badge pending request-status">待审核</span></td><td class="request-actions"></td></tr>
+                <tr class="request-row" data-request="content-subcategory" data-dimension="CONTENT_SUBCATEGORY" data-owner="other"><td><div class="dimension-title">内容小类修改别名：FlashSnap</div><div class="dimension-code">新增别名 Flash Snap</div></td><td>修改标签值</td><td>Tecno</td><td>陈扬</td><td>07-16 16:40</td><td><span class="status-badge passed request-status">已通过</span></td><td class="request-actions"></td></tr>
+                <tr class="request-row" data-request="street-rejected" data-dimension="CONTENT_THEME" data-owner="other" data-rejection-reason="该标签与现有内容主题重复，请合并后重新提交。"><td><div class="dimension-title">停用内容主题：Street</div><div class="dimension-code">CONTENT_THEME / STREET</div></td><td>停用标签值</td><td>Oraimo</td><td>李娟</td><td>07-16 14:02</td><td><span class="status-badge rejected request-status">已驳回</span></td><td class="request-actions"></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+    <section class="upload-modal">
+      <header class="modal-head"><h2 id="uploadTitle">上传素材</h2><button class="close-button" id="closeUpload" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="steps upload-steps" aria-label="上传步骤">
+        <div class="step active" data-upload-step-indicator="1"><span class="step-number">1</span><span>批次信息</span></div>
+        <div class="step" data-upload-step-indicator="2"><span class="step-number">2</span><span>添加素材</span></div>
+        <div class="step" data-upload-step-indicator="3"><span class="step-number">3</span><span>确认上传</span></div>
+      </div>
+      <div class="modal-body">
+        <section class="upload-step-panel active" data-upload-step="1" aria-labelledby="batchStepTitle">
+          <div class="upload-section-head"><h3 id="batchStepTitle" tabindex="-1">批次信息</h3><p>本批素材将统一使用以下国家和产品信息</p></div>
+          <div class="batch-fieldset">
+            <div class="batch-field-group"><h4><i data-lucide="map-pin"></i>国家</h4><div class="upload-field"><label for="uploadRegion">地区 <span class="required">*</span></label><select id="uploadRegion" class="form-control"><option value="">请选择地区</option><option value="east-africa">东非</option><option value="west-africa">西非</option><option value="southern-africa">南部非洲</option></select></div><div class="upload-field"><label for="uploadCountry">国家 <span class="required">*</span></label><select id="uploadCountry" class="form-control" disabled><option value="">请先选择地区</option></select></div></div>
+            <div class="batch-field-group"><h4><i data-lucide="smartphone"></i>产品</h4><div class="upload-field"><label for="uploadProduct">产品 <span class="required">*</span></label><select id="uploadProduct" class="form-control"><option value="">请选择产品</option><option value="camon">CAMON</option><option value="spark">SPARK</option><option value="pova">POVA</option></select></div><div class="upload-field"><label for="uploadModel">产品型号 <span class="required">*</span></label><select id="uploadModel" class="form-control" disabled><option value="">请先选择产品</option></select><div id="manualModelField" class="manual-model-field hidden"><input id="manualModelInput" class="form-control" aria-label="手动填写型号" placeholder="输入产品型号"><button id="backToModelList" type="button" class="text-action">返回型号列表</button></div></div></div>
+          </div>
+        </section>
+
+        <section class="upload-step-panel" data-upload-step="2" aria-labelledby="sourceStepTitle">
+          <div class="upload-section-head"><h3 id="sourceStepTitle" tabindex="-1">添加素材</h3></div>
+          <div class="source-tabs" role="tablist" aria-label="素材来源"><button class="source-tab active" type="button" data-upload-source="local" role="tab" aria-selected="true" aria-controls="localSourcePanel"><i data-lucide="upload"></i>本地上传</button><button class="source-tab" type="button" data-upload-source="feishu" role="tab" aria-selected="false" aria-controls="feishuSourcePanel"><i data-lucide="file-text"></i>飞书链接</button><button class="source-tab" type="button" data-upload-source="drive" role="tab" aria-selected="false" aria-controls="driveSourcePanel"><i data-lucide="cloud"></i>网盘同步</button></div>
+          <div class="source-panel active" id="localSourcePanel" data-source-panel="local" role="tabpanel"><div class="upload-dropzone"><div class="dropzone-inner"><i data-lucide="upload-cloud"></i><strong>拖拽文件、文件夹或压缩包到此处</strong><span>支持图片、视频和常用压缩格式</span><button id="addLocalSample" type="button" class="button ghost-purple">选择文件</button></div></div></div>
+          <div class="source-panel" id="feishuSourcePanel" data-source-panel="feishu" role="tabpanel"><div class="source-input-card"><label for="feishuUrl">飞书文档或 Wiki 链接</label><textarea id="feishuUrl" class="form-control" placeholder="粘贴飞书文档或 Wiki 链接"></textarea><div class="source-actions"><span id="feishuError" class="source-error hidden" role="alert"></span><button id="parseFeishu" type="button" class="button primary">解析链接</button></div></div></div>
+          <div class="source-panel" id="driveSourcePanel" data-source-panel="drive" role="tabpanel"><div class="source-input-card"><label for="driveUrl">网盘分享链接</label><input id="driveUrl" class="form-control" placeholder="粘贴网盘分享链接"><label for="driveCode">提取码</label><input id="driveCode" class="form-control" placeholder="选填"><div class="source-actions"><span id="driveError" class="source-error hidden" role="alert"></span><button id="syncDrive" type="button" class="button primary">识别文件</button></div></div></div>
+          <div class="upload-file-list" id="uploadFileList"><div class="upload-list-head"><span>已添加素材</span><span id="uploadFileCount">0 个</span></div><div class="upload-empty">还没有添加素材</div></div>
+        </section>
+
+        <section class="upload-step-panel" data-upload-step="3" aria-labelledby="confirmStepTitle">
+          <div class="upload-section-head"><h3 id="confirmStepTitle" tabindex="-1">确认上传</h3><p>确认批次信息和系统识别结果后提交</p></div>
+          <div class="upload-summary" id="uploadSummary"></div>
+          <div class="recognition-panel"><div class="recognition-panel-head"><h4>系统识别结果</h4><span>文件类型、分辨率、时长和画面比例</span></div><div class="recognition-table-wrap"><table class="recognition-table"><thead><tr><th>文件名</th><th>来源</th><th>类型</th><th>系统识别结果</th></tr></thead><tbody id="recognitionRows"></tbody></table></div></div>
+        </section>
+      </div>
+      <footer class="modal-footer"><button class="button hidden" id="uploadBack" type="button"><i data-lucide="arrow-left"></i>上一步</button><div class="footer-right"><button class="button primary" id="uploadPrimary" type="button" disabled>下一步<i data-lucide="arrow-right"></i></button></div></footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="changeRequestModal" role="dialog" aria-modal="true" aria-labelledby="changeRequestTitle">
+    <section class="change-modal">
+      <header class="modal-head"><div><h2 id="changeRequestTitle">提交标签变更</h2><p class="change-modal-subtitle">Tecno事业部 · 编辑后提交，审核通过后发布</p></div><button class="close-button" id="closeChangeRequest" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="change-modal-body">
+        <div class="change-field"><label for="changeRequestDimension">标签维度</label><select id="changeRequestDimension" class="form-control"><option value="project-category">项目类别 · PROJECT_TYPE</option><option value="content-category">内容大类 · CONTENT_CATEGORY</option><option value="market-attribute">市场属性 · MARKET_ATTRIBUTE</option><option value="content-subcategory">内容小类 · CONTENT_SUBCATEGORY</option></select></div>
+        <div class="change-value-head"><div><h3>属性值</h3><p>直接编辑名称，删除不需要的值，或添加新的属性值</p></div><button class="button ghost-purple" id="addChangeValue" type="button"><i data-lucide="plus"></i>添加属性值</button></div>
+        <div class="change-values" id="changeRequestValues"></div>
+        <template id="changeValueRowTemplate"><div class="change-value-row"><input class="change-value-input" data-field="cn" placeholder="中文名称"><input class="change-value-input" data-field="en" placeholder="英文名称"><button class="remove-change-value" type="button" aria-label="删除属性值"><i data-lucide="trash-2"></i></button></div></template>
+        <div class="change-validation validation-message hidden" id="changeRequestValidation" role="alert"></div>
+        <div class="change-review-note"><i data-lucide="info"></i><span>提交后，该维度状态变为“审核中”；审核通过后整组属性值一起生效。</span></div>
+      </div>
+      <footer class="modal-footer"><span class="section-note">至少保留一个有效属性值</span><div class="footer-right"><button class="button" id="cancelChangeRequest">取消</button><button class="button primary" id="submitChangeRequest">提交审核</button></div></footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="withdrawConfirmModal" role="dialog" aria-modal="true" aria-labelledby="withdrawConfirmTitle">
+    <section class="confirm-modal">
+      <div class="confirm-body"><h3 id="withdrawConfirmTitle">撤回审核</h3><p>确定撤回审核吗？确认后该申请状态将变为“已撤回”，平台审核人将无法继续处理。</p></div>
+      <footer class="modal-footer"><button class="button" id="cancelWithdraw">取消</button><button class="button danger" id="confirmWithdraw">确定撤回</button></footer>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="reviewDrawer" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <aside class="review-drawer">
+      <header class="drawer-head"><h2 id="reviewTitle">标签变更申请</h2><button class="close-button" id="closeReview" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div class="drawer-body">
+        <dl class="review-summary">
+          <dt>申请状态</dt><dd><span class="status-badge pending" id="drawerStatus">待审核</span></dd>
+          <dt>申请事业部</dt><dd>Tecno事业部</dd>
+          <dt>变更对象</dt><dd>标签值</dd>
+          <dt>变更类型</dt><dd id="drawerChangeType">新增</dd>
+          <dt>所属维度</dt><dd id="drawerDimension">人物类型 PERSON_TYPE</dd>
+          <dt>申请人</dt><dd>陈扬</dd>
+          <dt>申请原因</dt><dd id="drawerReason">用于标记专业测评人与媒体评审角色，区别于普通Creator。</dd>
+        </dl>
+        <section class="change-box"><h3>新增标签值</h3><div class="change-value"><div>中文名称：<strong id="drawerValueCn">测评人</strong></div><div>英文名称：<strong id="drawerValueEn">Reviewer</strong></div><div id="drawerCodeRow">标签编码：<strong id="drawerValueCode">REVIEWER</strong></div><div>适用范围：<strong>Tecno事业部</strong></div></div></section>
+        <section class="reject-panel hidden" id="rejectPanel"><label for="rejectReason" class="dimension-title">驳回原因 <span class="required">*</span></label><textarea id="rejectReason" class="form-control" placeholder="请输入驳回原因"></textarea><div class="validation-message hidden" id="rejectValidation">请输入驳回原因。</div></section>
+      </div>
+      <footer class="drawer-footer"><button class="button danger" id="withdrawRequest">撤回审核</button><button class="button" id="rejectRequest">驳回</button><button class="button primary" id="approveRequest">通过并发布</button></footer>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"><i data-lucide="circle-check"></i><span id="toastText">操作成功</span></div>
+
+  <script>
+    const assetCards = [...document.querySelectorAll('.asset-card')];
+    const resultsTitle = document.querySelector('.results-title');
+    const resultsMeta = document.querySelector('.results-meta');
+    const paginationCount = document.getElementById('paginationCount');
+    const filterWorkbench = document.getElementById('filterWorkbench');
+    const cascadeRootTabs = document.getElementById('cascadeRootTabs');
+    const cascadeMenuBody = document.getElementById('cascadeMenuBody');
+    const facetMenuBody = document.getElementById('facetMenuBody');
+    const filterPanel = document.querySelector('.filter-panel');
+    const draftFilterSummary = document.getElementById('draftFilterSummary');
+    const draftFilterChips = document.getElementById('draftFilterChips');
+    const filterLaunchers = [...document.querySelectorAll('[data-filter-type]')];
+    const cascadeTriggers = [...document.querySelectorAll('[data-cascade-trigger]')];
+    const facetRows = [...document.querySelectorAll('[data-facet]')];
+    const facetLauncher = document.getElementById('openFacetPanel');
+    const facetLabels = Object.fromEntries(facetRows.map((row) => [row.dataset.facet, row.querySelector('.facet-label').textContent.trim()]));
+    const facetDatasetKeys = {
+      'content-category': 'content',
+      'project-name': 'projectName',
+      'project-category': 'projectCategory',
+      'market-attribute': 'marketAttribute',
+      'content-theme': 'contentTheme',
+      'asset-type': 'assetType',
+      orientation: 'orientation',
+      'person-type': 'personType',
+      language: 'language',
+      'tag-status': 'tagStatus',
+    };
+    const cascadeDefinitions = {
+      location: {
+        title: '选择国家 / 地区',
+        levels: [
+          { label: '地区', options: [['east-africa', '东非'], ['west-africa', '西非'], ['southern-africa', '南部非洲']] },
+          { label: '国家', options: { 'east-africa': [['tz', '坦桑尼亚'], ['ke', '肯尼亚'], ['ug', '乌干达']], 'west-africa': [['ng', '尼日利亚'], ['gh', '加纳']], 'southern-africa': [['za', '南非'], ['zm', '赞比亚']] } },
+        ],
+      },
+      product: {
+        title: '选择产品',
+        levels: [
+          { label: '品牌', options: [['tecno', 'TECNO'], ['itel', 'itel'], ['megabook', 'MEGABOOK']] },
+          { label: '产品', options: { tecno: [['camon', 'CAMON'], ['spark', 'SPARK'], ['pova', 'POVA']], itel: [['a-series', 'A 系列'], ['s-series', 'S 系列']], megabook: [['megabook', 'MEGABOOK']] } },
+          { label: '机型', options: { camon: [['camon-40', 'CAMON 40'], ['camon-40-pro', 'CAMON 40 Pro']], spark: [['spark-30', 'SPARK 30'], ['spark-30-pro', 'SPARK 30 Pro']], pova: [['pova-7', 'POVA 7'], ['pova-7-pro', 'POVA 7 Pro']], 'a-series': [['a90', 'itel A90']], 's-series': [['s25', 'itel S25']], megabook: [['s14', 'MEGABOOK S14']] } },
+        ],
+      },
+    };
+    const filterState = {
+      cascades: { location: [], product: [] },
+      facets: Object.fromEntries(facetRows.map((row) => [row.dataset.facet, []])),
+    };
+    let filterDraft = cloneFilterState(filterState);
+    let filterDraftSessionActive = false;
+    let activeFilterType = null;
+    let lastFilterLauncher = null;
+    const cascadePreviewRoots = { location: null, product: null };
+    const roleParams = new URLSearchParams(window.location.search);
+    const role = roleParams.get('role');
+    const currentRole = role === 'platform' ? 'platform' : 'business';
+
+    function cloneFacetState(source) {
+      return Object.fromEntries(Object.entries(source).map(([key, values]) => [key, [...values]]));
+    }
+
+    function cloneFilterState(source) {
+      return {
+        cascades: Object.fromEntries(Object.entries(source.cascades).map(([type, paths]) => [type, paths.map((path) => [...path])])),
+        facets: cloneFacetState(source.facets),
+      };
+    }
+
+    function getCascadeOptions(type, levelIndex, path = []) {
+      const source = cascadeDefinitions[type].levels[levelIndex].options;
+      return Array.isArray(source) ? source : source[path[levelIndex - 1]] || [];
+    }
+
+    function cascadeLabels(type, path) {
+      return path.map((value, index) => getCascadeOptions(type, index, path).find(([optionValue]) => optionValue === value)?.[1] || value);
+    }
+
+    function pathsEqual(first, second) {
+      return first.length === second.length && first.every((value, index) => value === second[index]);
+    }
+
+    function pathStartsWith(path, prefix) {
+      return prefix.every((value, index) => path[index] === value);
+    }
+
+    function pathsOverlap(first, second) {
+      return pathStartsWith(first, second) || pathStartsWith(second, first);
+    }
+
+    function isCascadePathSelected(type, path) {
+      return filterDraft.cascades[type].some((selectedPath) => pathsEqual(selectedPath, path));
+    }
+
+    function toggleCascadePath(type, path) {
+      const isSelected = isCascadePathSelected(type, path);
+      filterDraft.cascades[type] = filterDraft.cascades[type].filter((selectedPath) => isSelected ? !pathsEqual(selectedPath, path) : !pathsOverlap(selectedPath, path));
+      if (!isSelected) filterDraft.cascades[type].push([...path]);
+      renderCascadeMenu(type);
+      updateDraftInterface();
+    }
+
+    function createCascadeTag(type, path, label) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'cascade-tag';
+      button.textContent = label;
+      button.setAttribute('aria-pressed', String(isCascadePathSelected(type, path)));
+      button.addEventListener('click', () => toggleCascadePath(type, path));
+      return button;
+    }
+
+    function createCascadeGroup(title, buttons) {
+      const row = document.createElement('div');
+      row.className = 'cascade-group-row';
+      const heading = document.createElement('div');
+      heading.className = 'cascade-group-title';
+      heading.textContent = title;
+      const list = document.createElement('div');
+      list.className = 'cascade-tag-list';
+      list.append(...buttons);
+      row.append(heading, list);
+      return row;
+    }
+
+    function setCascadePreviewRoot(type, root) {
+      cascadePreviewRoots[type] = root;
+      renderCascadeMenu(type);
+    }
+
+    function renderCascadeMenu(type) {
+      const definition = cascadeDefinitions[type];
+      const roots = definition.levels[0].options;
+      const selectedRoot = filterDraft.cascades[type][0]?.[0];
+      const root = cascadePreviewRoots[type] || selectedRoot || roots[0][0];
+      cascadePreviewRoots[type] = root;
+
+      cascadeRootTabs.replaceChildren();
+      roots.forEach(([value, label]) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = `cascade-root-tab${value === root ? ' preview' : ''}${filterDraft.cascades[type].some((path) => path[0] === value) ? ' has-selection' : ''}`;
+        tab.textContent = label;
+        tab.addEventListener('mouseenter', () => setCascadePreviewRoot(type, value));
+        tab.addEventListener('click', () => setCascadePreviewRoot(type, value));
+        cascadeRootTabs.appendChild(tab);
+      });
+
+      cascadeMenuBody.replaceChildren();
+      const rootLabel = roots.find(([value]) => value === root)?.[1] || root;
+      if (type === 'location') {
+        const buttons = [createCascadeTag(type, [root], `全部 ${rootLabel}`)];
+        getCascadeOptions(type, 1, [root]).forEach(([country, label]) => buttons.push(createCascadeTag(type, [root, country], label)));
+        cascadeMenuBody.appendChild(createCascadeGroup(rootLabel, buttons));
+        return;
+      }
+
+      cascadeMenuBody.appendChild(createCascadeGroup('品牌范围', [createCascadeTag(type, [root], `全部 ${rootLabel}`)]));
+      getCascadeOptions(type, 1, [root]).forEach(([product, productLabel]) => {
+        const path = [root, product];
+        const buttons = [createCascadeTag(type, path, `全部 ${productLabel}`)];
+        getCascadeOptions(type, 2, path).forEach(([model, modelLabel]) => buttons.push(createCascadeTag(type, [...path, model], modelLabel)));
+        cascadeMenuBody.appendChild(createCascadeGroup(productLabel, buttons));
+      });
+    }
+
+    function renderFacetDraft() {
+      facetRows.forEach((row) => {
+        const values = filterDraft.facets[row.dataset.facet];
+        row.querySelectorAll('.facet-option').forEach((button) => button.setAttribute('aria-pressed', String(values.includes(button.dataset.value))));
+      });
+    }
+
+    function toggleFacetDraft(facet, value) {
+      const values = filterDraft.facets[facet];
+      filterDraft.facets[facet] = values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
+      renderFacetDraft();
+      updateDraftInterface();
+    }
+
+    function clearFacetDraft() {
+      Object.keys(filterDraft.cascades).forEach((key) => { filterDraft.cascades[key] = []; });
+      Object.keys(filterDraft.facets).forEach((key) => { filterDraft.facets[key] = []; });
+      renderFacetDraft();
+      if (activeFilterType !== 'facets') renderCascadeMenu(activeFilterType);
+      updateDraftInterface();
+    }
+
+    function countFacetSelections(state) {
+      return Object.values(state.facets).reduce((total, values) => total + values.length, 0);
+    }
+
+    function updateLauncherCounts(state) {
+      const counts = {
+        location: state.cascades.location.length,
+        product: state.cascades.product.length,
+        facets: countFacetSelections(state),
+      };
+      Object.entries(counts).forEach(([type, count]) => {
+        document.querySelector(`[data-filter-count="${type}"]`).textContent = count ? String(count) : '';
+      });
+    }
+
+    function updateDraftInterface() {
+      const locationCount = filterDraft.cascades.location.length;
+      const productCount = filterDraft.cascades.product.length;
+      const facetCount = countFacetSelections(filterDraft);
+      const total = locationCount + productCount + facetCount;
+      document.getElementById('filterDraftSummary').textContent = total ? `地区 ${locationCount} 项 · 产品 ${productCount} 项 · 更多 ${facetCount} 项` : '未选择筛选条件';
+      updateLauncherCounts(filterDraft);
+      renderDraftFilterChips();
+      renderFilterChips();
+    }
+
+    function removeDraftCascadePath(type, path) {
+      filterDraft.cascades[type] = filterDraft.cascades[type].filter((selectedPath) => !pathsEqual(selectedPath, path));
+      if (activeFilterType !== 'facets') renderCascadeMenu(type);
+      updateDraftInterface();
+    }
+
+    function removeDraftFacetValue(facet, value) {
+      filterDraft.facets[facet] = filterDraft.facets[facet].filter((item) => item !== value);
+      renderFacetDraft();
+      updateDraftInterface();
+    }
+
+    function renderDraftFilterChips() {
+      draftFilterChips.replaceChildren();
+      if (!filterDraftSessionActive) {
+        draftFilterSummary.classList.add('hidden');
+        return;
+      }
+      let chipCount = 0;
+      Object.entries(filterDraft.cascades).forEach(([type, paths]) => paths.forEach((path) => {
+        const triggerLabel = document.querySelector(`[data-cascade-trigger="${type}"] > span`).textContent;
+        draftFilterChips.appendChild(createFilterChip(`${triggerLabel}：${cascadeLabels(type, path).join(' / ')}`, () => removeDraftCascadePath(type, path)));
+        chipCount += 1;
+      }));
+      Object.entries(filterDraft.facets).forEach(([facet, values]) => values.forEach((value) => {
+        const button = document.querySelector(`[data-facet="${facet}"] [data-value="${CSS.escape(value)}"]`);
+        const label = button?.textContent.trim() || value;
+        draftFilterChips.appendChild(createFilterChip(`${facetLabels[facet]}：${label}`, () => removeDraftFacetValue(facet, value)));
+        chipCount += 1;
+      }));
+      draftFilterSummary.classList.toggle('hidden', chipCount === 0);
+      if (window.lucide) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+    }
+
+    function closeFilterWorkbench(restoreFocus = false) {
+      filterWorkbench.classList.add('hidden');
+      filterLaunchers.forEach((button) => button.setAttribute('aria-expanded', 'false'));
+      updateLauncherCounts(filterState);
+      if (restoreFocus) lastFilterLauncher?.focus();
+      activeFilterType = null;
+    }
+
+    function openFilterWorkbench(type) {
+      if (!filterDraftSessionActive) {
+        filterDraft = cloneFilterState(filterState);
+        filterDraftSessionActive = true;
+      }
+      activeFilterType = type;
+      lastFilterLauncher = document.querySelector(`[data-filter-type="${type}"]`);
+      filterWorkbench.classList.remove('hidden');
+      filterLaunchers.forEach((button) => button.setAttribute('aria-expanded', String(button.dataset.filterType === type)));
+      document.getElementById('filterWorkbenchTitle').textContent = type === 'facets' ? '选择更多筛选' : cascadeDefinitions[type].title;
+
+      const showsCascade = type !== 'facets';
+      cascadeRootTabs.classList.toggle('hidden', !showsCascade);
+      cascadeMenuBody.classList.toggle('hidden', !showsCascade);
+      facetMenuBody.classList.toggle('hidden', showsCascade);
+      if (showsCascade) renderCascadeMenu(type);
+      else renderFacetDraft();
+      updateDraftInterface();
+    }
+
+    function cancelAllFilterDrafts() {
+      filterDraft = cloneFilterState(filterState);
+      filterDraftSessionActive = false;
+      renderFacetDraft();
+      updateFilterInterface();
+      closeFilterWorkbench(true);
+    }
+
+    function applyAllFilterDrafts() {
+      const nextState = cloneFilterState(filterDraft);
+      filterState.cascades = nextState.cascades;
+      filterState.facets = nextState.facets;
+      filterDraftSessionActive = false;
+      filterDraft = cloneFilterState(filterState);
+      updateFilterInterface();
+      applyCardFilters();
+      closeFilterWorkbench(true);
+    }
+
+    function matchesCascadePath(card, type, selectedPath) {
+      const cardPath = (card.dataset[type] || '').split('/').filter(Boolean);
+      return selectedPath.every((value, index) => cardPath[index] === value);
+    }
+
+    function matchesCascade(card, type, selectedPaths) {
+      if (!selectedPaths.length) return true;
+      return selectedPaths.some((path) => matchesCascadePath(card, type, path));
+    }
+
+    function matchesFacet(card, facet, selectedValues) {
+      if (!selectedValues.length) return true;
+      const cardValues = (card.dataset[facetDatasetKeys[facet]] || '').split('|').filter(Boolean).map((value) => facet === 'content-category' ? value.split('/')[0] : value);
+      return selectedValues.some((value) => cardValues.includes(value));
+    }
+
+    function applyCardFilters() {
+      let visibleCount = 0;
+      assetCards.forEach((card) => {
+        const matchesCascades = Object.entries(filterState.cascades).every(([type, selectedPaths]) => matchesCascade(card, type, selectedPaths));
+        const matchesFacets = Object.entries(filterState.facets).every(([facet, values]) => matchesFacet(card, facet, values));
+        const visible = matchesCascades && matchesFacets;
+        card.classList.toggle('hidden', !visible);
+        if (visible) visibleCount += 1;
+      });
+      resultsTitle.textContent = hasActiveFilters() ? '筛选结果' : '全部素材';
+      resultsMeta.textContent = `共 ${visibleCount} 条 · 仅展示已授权内容`;
+      paginationCount.textContent = `共${visibleCount}条`;
+      document.getElementById('filterEmptyState').classList.toggle('hidden', visibleCount !== 0);
+    }
+
+    function hasActiveFilters() {
+      return Object.values(filterState.cascades).some((paths) => paths.length) || Object.values(filterState.facets).some((values) => values.length);
+    }
+
+    function updateFilterInterface() {
+      cascadeTriggers.forEach((trigger) => {
+        const type = trigger.dataset.cascadeTrigger;
+        const paths = filterState.cascades[type];
+        const label = paths.length === 1 ? cascadeLabels(type, paths[0]).join(' / ') : '';
+        trigger.querySelector('small').textContent = label || (paths.length > 1 ? `已选择 ${paths.length} 项` : cascadeDefinitions[type].levels.map((level) => level.label).join(' / '));
+        trigger.classList.toggle('active', paths.length > 0);
+      });
+      const facetCount = countFacetSelections(filterState);
+      facetLauncher.classList.toggle('active', facetCount > 0);
+      updateLauncherCounts(filterState);
+      renderFilterChips();
+      renderDraftFilterChips();
+    }
+
+    function createFilterChip(label, onRemove, className = '') {
+      const chip = document.createElement('span');
+      chip.className = `active-filter-chip ${className}`.trim();
+      const text = document.createElement('span');
+      text.textContent = label;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `移除${label}`);
+      remove.innerHTML = '<i data-lucide="x"></i>';
+      remove.addEventListener('click', onRemove);
+      chip.append(text, remove);
+      return chip;
+    }
+
+    function renderFilterChips() {
+      const container = document.getElementById('activeFilterChips');
+      container.replaceChildren();
+      if (filterDraftSessionActive) return;
+      Object.entries(filterState.cascades).forEach(([type, paths]) => paths.forEach((path) => {
+        const triggerLabel = document.querySelector(`[data-cascade-trigger="${type}"] > span`).textContent;
+        container.appendChild(createFilterChip(`${triggerLabel}：${cascadeLabels(type, path).join(' / ')}`, () => {
+          removeCascadePath(type, path);
+        }));
+      }));
+      Object.entries(filterState.facets).forEach(([facet, values]) => values.forEach((value) => {
+        const button = document.querySelector(`[data-facet="${facet}"] [data-value="${CSS.escape(value)}"]`);
+        const label = button?.textContent.trim() || value;
+        container.appendChild(createFilterChip(`${facetLabels[facet]}：${label}`, () => {
+          filterState.facets[facet] = filterState.facets[facet].filter((item) => item !== value);
+          updateFilterInterface();
+          applyCardFilters();
+        }));
+      }));
+      if (hasActiveFilters()) {
+        container.appendChild(createFilterChip('清除全部', resetAllFilters, 'clear-chip'));
+      }
+      if (window.lucide) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+    }
+
+    function removeCascadePath(type, path) {
+      filterState.cascades[type] = filterState.cascades[type].filter((selectedPath) => !pathsEqual(selectedPath, path));
+      updateFilterInterface();
+      applyCardFilters();
+    }
+
+    function resetAllFilters() {
+      Object.keys(filterState.cascades).forEach((key) => { filterState.cascades[key] = []; });
+      Object.keys(filterState.facets).forEach((key) => { filterState.facets[key] = []; });
+      document.querySelector('.semantic-search').value = '';
+      updateFilterInterface();
+      applyCardFilters();
+      filterDraft = cloneFilterState(filterState);
+      filterDraftSessionActive = false;
+      renderFacetDraft();
+      updateFilterInterface();
+      closeFilterWorkbench();
+    }
+
+    filterLaunchers.forEach((button) => {
+      button.addEventListener('mouseenter', () => openFilterWorkbench(button.dataset.filterType));
+      button.addEventListener('click', () => openFilterWorkbench(button.dataset.filterType));
+    });
+    facetRows.forEach((row) => row.querySelectorAll('.facet-option').forEach((button) => button.addEventListener('click', () => toggleFacetDraft(row.dataset.facet, button.dataset.value))));
+    document.getElementById('filterApply').addEventListener('click', applyAllFilterDrafts);
+    document.getElementById('filterCancel').addEventListener('click', cancelAllFilterDrafts);
+    document.getElementById('filterWorkbenchClose').addEventListener('click', cancelAllFilterDrafts);
+    document.getElementById('facetClear').addEventListener('click', clearFacetDraft);
+    document.getElementById('clearFilters').addEventListener('click', resetAllFilters);
+    filterPanel.addEventListener('mouseleave', () => closeFilterWorkbench());
+    updateFilterInterface();
+    applyCardFilters();
+
+    const uploadModal = document.getElementById('uploadModal');
+    const uploadRegion = document.getElementById('uploadRegion');
+    const uploadCountry = document.getElementById('uploadCountry');
+    const uploadProduct = document.getElementById('uploadProduct');
+    const uploadModel = document.getElementById('uploadModel');
+    const manualModelInput = document.getElementById('manualModelInput');
+    const uploadPrimary = document.getElementById('uploadPrimary');
+    const uploadBack = document.getElementById('uploadBack');
+    const uploadCountries = {
+      'east-africa': [['ke', '肯尼亚'], ['tz', '坦桑尼亚'], ['ug', '乌干达']],
+      'west-africa': [['ng', '尼日利亚'], ['gh', '加纳']],
+      'southern-africa': [['za', '南非'], ['zm', '赞比亚']]
+    };
+    const uploadModels = {
+      camon: [['camon-40', 'CAMON 40'], ['camon-40-pro', 'CAMON 40 Pro']],
+      spark: [['spark-30', 'SPARK 30'], ['spark-30-pro', 'SPARK 30 Pro']],
+      pova: [['pova-7', 'POVA 7'], ['pova-7-pro', 'POVA 7 Pro']]
+    };
+    const uploadState = { step: 1, source: 'local', files: [] };
+    let uploadFileSequence = 0;
+
+    const showToast = (message) => {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.remove('hidden');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.add('hidden'), 2200);
+    };
+
+    const selectedOptionText = (select) => select.options[select.selectedIndex]?.textContent || '';
+    const escapeMarkup = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
+    const setSelectOptions = (select, options, placeholder, includeManual = false) => {
+      select.innerHTML = `<option value="">${placeholder}</option>${options.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}${includeManual ? '<option value="__manual__">手动填写型号</option>' : ''}`;
+      select.disabled = options.length === 0;
+    };
+
+    function toggleManualModel(enabled) {
+      uploadModel.classList.toggle('hidden', enabled);
+      document.getElementById('manualModelField').classList.toggle('hidden', !enabled);
+      if (enabled) manualModelInput.focus();
+    }
+
+    const hasValidBatch = () => {
+      const modelValue = uploadModel.value;
+      const hasModel = modelValue === '__manual__' ? Boolean(manualModelInput.value.trim()) : Boolean(modelValue);
+      return Boolean(uploadRegion.value && uploadCountry.value && uploadProduct.value && hasModel);
+    };
+
+    function updateBatchStep() {
+      if (uploadState.step === 1) uploadPrimary.disabled = !hasValidBatch();
+    }
+
+    const renderUploadFooter = () => {
+      uploadBack.classList.toggle('hidden', uploadState.step === 1);
+      if (uploadState.step === 3) {
+        uploadPrimary.innerHTML = '<i data-lucide="upload"></i>确认上传';
+        uploadPrimary.disabled = uploadState.files.length === 0;
+      } else {
+        uploadPrimary.innerHTML = '下一步<i data-lucide="arrow-right"></i>';
+        uploadPrimary.disabled = uploadState.step === 1 ? !hasValidBatch() : uploadState.files.length === 0;
+      }
+      lucide.createIcons();
+    };
+
+    const renderUploadFiles = () => {
+      const list = document.getElementById('uploadFileList');
+      const rows = uploadState.files.map((file) => `
+        <div class="upload-file-row" data-upload-file="${file.id}">
+          <div class="upload-file-name"><strong>${escapeMarkup(file.name)}</strong><small>${escapeMarkup(file.type)} · ${escapeMarkup(file.metadata)}</small></div>
+          <span class="source-pill">${escapeMarkup(file.source)}</span>
+          <span class="upload-file-meta">${escapeMarkup(file.size)}</span>
+          <span class="file-ready"><i data-lucide="circle-check"></i>${escapeMarkup(file.status)}</span>
+          <button class="remove-upload-file" type="button" data-remove-upload-file="${file.id}" aria-label="移除 ${escapeMarkup(file.name)}"><i data-lucide="x"></i></button>
+        </div>`).join('');
+      list.innerHTML = `<div class="upload-list-head"><span>已添加素材</span><span id="uploadFileCount">${uploadState.files.length} 个</span></div>${rows || '<div class="upload-empty">还没有添加素材</div>'}`;
+      renderUploadFooter();
+      lucide.createIcons();
+    };
+
+    const appendUploadFile = (file) => {
+      uploadState.files.push({ ...file, id: `upload-file-${++uploadFileSequence}`, status: '可上传' });
+      renderUploadFiles();
+    };
+
+    function recognizeProjectName(files) {
+      const projectPatterns = [
+        [/CAMON[\s_-]*40/i, 'CAMON 40'],
+        [/POVA[\s_-]*7/i, 'POVA 7'],
+        [/SPARK[\s_-]*30/i, 'SPARK 30'],
+        [/MEGABOOK[\s_-]*S14/i, 'MEGABOOK S14'],
+        [/MWC[\s_-]*25/i, 'MWC25']
+      ];
+      for (const file of files) {
+        const match = projectPatterns.find(([pattern]) => pattern.test(file.name));
+        if (match) return match[1];
+      }
+      return '待识别';
+    }
+
+    const renderRecognition = () => {
+      const modelLabel = uploadModel.value === '__manual__' ? manualModelInput.value.trim() : selectedOptionText(uploadModel);
+      const totalSize = uploadState.files.reduce((sum, file) => sum + Number.parseFloat(file.size), 0).toFixed(1);
+      const summary = [
+        ['项目名称', recognizeProjectName(uploadState.files)],
+        ['国家', selectedOptionText(uploadCountry)],
+        ['产品型号', modelLabel],
+        ['总大小', `${totalSize} MB`]
+      ];
+      document.getElementById('uploadSummary').innerHTML = summary.map(([label, value]) => `<div class="upload-summary-item"><span>${label}</span><strong>${escapeMarkup(value)}</strong></div>`).join('');
+      document.getElementById('recognitionRows').innerHTML = uploadState.files.map((file) => `<tr><td><strong>${escapeMarkup(file.name)}</strong></td><td>${escapeMarkup(file.source)}</td><td>${escapeMarkup(file.type)}</td><td class="recognition-value">${escapeMarkup(file.metadata)}</td></tr>`).join('');
+    };
+
+    const renderUploadStep = (step, shouldFocus = true) => {
+      uploadState.step = step;
+      document.querySelectorAll('[data-upload-step]').forEach((panel) => panel.classList.toggle('active', Number(panel.dataset.uploadStep) === step));
+      document.querySelectorAll('[data-upload-step-indicator]').forEach((indicator) => {
+        const indicatorStep = Number(indicator.dataset.uploadStepIndicator);
+        indicator.classList.toggle('active', indicatorStep === step);
+        indicator.classList.toggle('complete', indicatorStep < step);
+      });
+      if (step === 3) renderRecognition();
+      renderUploadFooter();
+      if (shouldFocus) document.querySelector(`[data-upload-step="${step}"] h3`)?.focus();
+    };
+
+    const resetUploadState = () => {
+      uploadState.step = 1;
+      uploadState.source = 'local';
+      uploadState.files = [];
+      uploadRegion.value = '';
+      uploadProduct.value = '';
+      manualModelInput.value = '';
+      setSelectOptions(uploadCountry, [], '请先选择地区');
+      setSelectOptions(uploadModel, [], '请先选择产品');
+      toggleManualModel(false);
+      document.getElementById('feishuUrl').value = '';
+      document.getElementById('driveUrl').value = '';
+      document.getElementById('driveCode').value = '';
+      document.querySelectorAll('.source-error').forEach((error) => error.classList.add('hidden'));
+      document.querySelectorAll('[data-upload-source]').forEach((tab) => {
+        const active = tab.dataset.uploadSource === 'local';
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('[data-source-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.sourcePanel === 'local'));
+      renderUploadFiles();
+      renderUploadStep(1, false);
+    };
+
+    const openUploadModal = () => {
+      uploadModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderUploadStep(uploadState.step, false);
+      document.getElementById('batchStepTitle').focus();
+    };
+    const closeUploadModal = (force = false) => {
+      if (!force && uploadState.files.length && !window.confirm('退出将清空本次上传内容，是否继续？')) return;
+      uploadModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      resetUploadState();
+      document.getElementById('openUpload').focus();
+    };
+
+    document.getElementById('openUpload').addEventListener('click', openUploadModal);
+    document.getElementById('closeUpload').addEventListener('click', closeUploadModal);
+    uploadModal.addEventListener('click', (event) => {
+      if (event.target === uploadModal) closeUploadModal();
+    });
+
+    uploadRegion.addEventListener('change', () => {
+      setSelectOptions(uploadCountry, uploadCountries[uploadRegion.value] || [], uploadRegion.value ? '请选择国家' : '请先选择地区');
+      updateBatchStep();
+    });
+    uploadCountry.addEventListener('change', updateBatchStep);
+    uploadProduct.addEventListener('change', () => {
+      toggleManualModel(false);
+      manualModelInput.value = '';
+      setSelectOptions(uploadModel, uploadModels[uploadProduct.value] || [], uploadProduct.value ? '请选择产品型号' : '请先选择产品', Boolean(uploadProduct.value));
+      updateBatchStep();
+    });
+    uploadModel.addEventListener('change', () => {
+      toggleManualModel(uploadModel.value === '__manual__');
+      updateBatchStep();
+    });
+    manualModelInput.addEventListener('input', updateBatchStep);
+    manualModelInput.addEventListener('blur', () => {
+      const typed = manualModelInput.value.trim().toLocaleLowerCase();
+      const existing = (uploadModels[uploadProduct.value] || []).find(([, label]) => label.toLocaleLowerCase() === typed);
+      if (existing) {
+        toggleManualModel(false);
+        uploadModel.value = existing[0];
+        showToast('已匹配到现有产品型号');
+        updateBatchStep();
+      }
+    });
+    document.getElementById('backToModelList').addEventListener('click', () => {
+      manualModelInput.value = '';
+      uploadModel.value = '';
+      toggleManualModel(false);
+      uploadModel.focus();
+      updateBatchStep();
+    });
+
+    document.querySelectorAll('[data-upload-source]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        uploadState.source = tab.dataset.uploadSource;
+        document.querySelectorAll('[data-upload-source]').forEach((item) => {
+          const active = item === tab;
+          item.classList.toggle('active', active);
+          item.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('[data-source-panel]').forEach((panel) => panel.classList.toggle('active', panel.dataset.sourcePanel === uploadState.source));
+      });
+    });
+
+    document.getElementById('addLocalSample').addEventListener('click', () => appendUploadFile({ name: 'CAMON40_Product_Video.mp4', source: '本地', type: '视频', size: '18.0 MB', metadata: '分辨率 1920×1080 · 时长 00:26 · 画面比例 16:9' }));
+    document.getElementById('parseFeishu').addEventListener('click', () => {
+      const input = document.getElementById('feishuUrl');
+      const error = document.getElementById('feishuError');
+      if (!/^https?:\/\//i.test(input.value.trim())) {
+        error.textContent = '请输入有效的飞书文档或 Wiki 链接';
+        error.classList.remove('hidden');
+        return;
+      }
+      error.classList.add('hidden');
+      appendUploadFile({ name: 'CAMON40_Launch_KV.jpg', source: '飞书', type: '图片', size: '6.4 MB', metadata: '分辨率 1080×1350 · 画面比例 4:5' });
+    });
+    document.getElementById('syncDrive').addEventListener('click', () => {
+      const input = document.getElementById('driveUrl');
+      const error = document.getElementById('driveError');
+      if (!/^https?:\/\//i.test(input.value.trim())) {
+        error.textContent = '请输入有效的网盘分享链接';
+        error.classList.remove('hidden');
+        return;
+      }
+      error.classList.add('hidden');
+      appendUploadFile({ name: 'CAMON40_Hands_On.mp4', source: '网盘', type: '视频', size: '24.8 MB', metadata: '分辨率 1080×1920 · 时长 00:18 · 画面比例 9:16' });
+    });
+    document.getElementById('uploadFileList').addEventListener('click', (event) => {
+      const removeButton = event.target.closest('[data-remove-upload-file]');
+      if (!removeButton) return;
+      uploadState.files = uploadState.files.filter((file) => file.id !== removeButton.dataset.removeUploadFile);
+      renderUploadFiles();
+    });
+
+    function completeUnifiedUpload() {
+      const uploadedCount = uploadState.files.length;
+      const card = document.getElementById('primaryAsset');
+      card.dataset.status = 'processing';
+      card.dataset.tagStatus = 'processing';
+      const status = card.querySelector('.asset-status');
+      status.textContent = 'AI 解析中';
+      status.className = 'asset-status processing';
+      card.querySelector('.asset-count').textContent = `${uploadedCount}个素材`;
+      card.querySelector('.tag-line').innerHTML = '<span class="tag">系统识别已完成</span><span class="tag">AI 标签生成中</span>';
+      card.querySelector('.source-badge').textContent = new Set(uploadState.files.map((file) => file.source)).size > 1 ? '混合来源' : uploadState.files[0].source;
+      closeUploadModal(true);
+      showToast(`${uploadedCount} 个素材已提交，AI 将在后台自动解析`);
+    }
+
+    uploadPrimary.addEventListener('click', () => {
+      if (uploadState.step < 3) renderUploadStep(uploadState.step + 1);
+      else completeUnifiedUpload();
+    });
+    uploadBack.addEventListener('click', () => renderUploadStep(uploadState.step - 1));
+    resetUploadState();
+
+    const libraryView = document.getElementById('libraryView');
+    const tagManagementView = document.getElementById('tagManagementView');
+    const libraryNav = document.querySelector('[data-view="library"]');
+    const tagManagementNav = document.querySelector('[data-view="tag-management"]');
+    const switchView = (view) => {
+      const isLibrary = view === 'library';
+      libraryView.classList.toggle('hidden', !isLibrary);
+      tagManagementView.classList.toggle('hidden', isLibrary);
+      libraryNav.classList.add('active');
+      tagManagementNav.classList.toggle('active', !isLibrary);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    libraryNav.addEventListener('click', () => switchView('library'));
+    tagManagementNav.addEventListener('click', () => switchView('tag-management'));
+    document.getElementById('moreNav').addEventListener('click', () => showToast('更多功能未在本Demo中展开'));
+
+    const adminTabs = [...document.querySelectorAll('.admin-tab')];
+    const dictionaryPanel = document.getElementById('dictionaryPanel');
+    const requestsPanel = document.getElementById('requestsPanel');
+    const switchAdminTab = (tabName) => {
+      adminTabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.adminTab === tabName));
+      dictionaryPanel.classList.toggle('hidden', tabName !== 'dictionary');
+      requestsPanel.classList.toggle('hidden', tabName !== 'requests');
+    };
+    adminTabs.forEach((tab) => tab.addEventListener('click', () => switchAdminTab(tab.dataset.adminTab)));
+
+    const changeRequestModal = document.getElementById('changeRequestModal');
+    const changeRequestDimension = document.getElementById('changeRequestDimension');
+    const changeRequestValues = document.getElementById('changeRequestValues');
+    const changeRequestValidation = document.getElementById('changeRequestValidation');
+    const businessTagValues = {
+      'project-category': [{ cn: 'GTM', en: 'GTM' }, { cn: 'PR', en: 'PR' }],
+      'content-category': [{ cn: 'Product Video', en: 'Product Video' }, { cn: 'KV Poster', en: 'KV Poster' }, { cn: 'AI KSP Video', en: 'AI KSP Video' }],
+      'market-attribute': [{ cn: 'New Market', en: 'New Market' }],
+      'content-subcategory': [{ cn: 'Full Version', en: 'Full Version' }, { cn: 'FlashSnap', en: 'FlashSnap' }],
+    };
+    const businessDimensions = {
+      'project-category': { name: '项目类别', code: 'PROJECT_TYPE' },
+      'content-category': { name: '内容大类', code: 'CONTENT_CATEGORY' },
+      'market-attribute': { name: '市场属性', code: 'MARKET_ATTRIBUTE' },
+      'content-subcategory': { name: '内容小类', code: 'CONTENT_SUBCATEGORY' },
+    };
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+    const renderChangeValues = (values) => {
+      changeRequestValues.innerHTML = values.map((value, index) => `
+        <div class="change-value-row" data-index="${index}">
+          <input class="change-value-input" data-field="cn" value="${escapeHtml(value.cn)}" placeholder="中文名称">
+          <input class="change-value-input" data-field="en" value="${escapeHtml(value.en)}" placeholder="英文名称">
+          <button class="remove-change-value" type="button" aria-label="删除属性值"><i data-lucide="trash-2"></i></button>
+        </div>`).join('') || '<div class="change-empty-row">暂无属性值，点击“添加属性值”开始编辑</div>';
+      if (window.lucide) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+    };
+    const openChangeRequestModal = () => {
+      const dimension = changeRequestDimension.value;
+      renderChangeValues(businessTagValues[dimension].map((value) => ({ ...value })));
+      changeRequestValidation.classList.add('hidden');
+      changeRequestValidation.textContent = '';
+      changeRequestModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+    const closeChangeRequestModal = () => {
+      changeRequestModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+    const getEditedChangeValues = () => [...changeRequestValues.querySelectorAll('.change-value-row')].map((row) => ({
+      cn: row.querySelector('[data-field="cn"]').value.trim(),
+      en: row.querySelector('[data-field="en"]').value.trim(),
+    }));
+    const getBusinessDimensionRow = (dimension) => {
+      const code = businessDimensions[dimension].code;
+      const businessSection = document.querySelectorAll('#dictionaryPanel .data-section')[1];
+      return [...(businessSection?.querySelectorAll('tbody tr') ?? [])]
+        .find((row) => row.querySelector('.dimension-code')?.textContent.includes(code));
+    };
+    const addPendingRequest = (dimension, values) => {
+      const detail = businessDimensions[dimension];
+      const requestRow = document.createElement('tr');
+      requestRow.className = 'request-row';
+      requestRow.dataset.request = `change-${dimension}`;
+      requestRow.dataset.owner = 'current';
+      requestRow.dataset.values = JSON.stringify(values);
+      requestRow.innerHTML = `<td><div class="dimension-title">${detail.name}属性值更新</div><div class="dimension-code">${detail.code} / ${values.length}项属性值</div></td><td>属性值调整</td><td>Tecno</td><td>高雯</td><td>刚刚</td><td><span class="status-badge pending request-status">待审核</span></td><td class="request-actions"></td>`;
+      requestRow.addEventListener('click', () => openReviewDrawer(requestRow));
+      document.querySelector('#requestsPanel tbody').prepend(requestRow);
+      const total = document.querySelectorAll('#requestsPanel tbody tr').length;
+      document.getElementById('allRequestFilter').textContent = `全部 ${total}`;
+      renderRequestActions();
+    };
+    function submitChangeRequest() {
+      if (currentRole !== 'business') return;
+      const dimension = changeRequestDimension.value;
+      const values = getEditedChangeValues();
+      const hasBlankValue = values.some((value) => !value.cn || !value.en);
+      if (!values.length || hasBlankValue) {
+        changeRequestValidation.textContent = values.length ? '请完整填写每个属性值的中文名称和英文名称。' : '请至少保留一个属性值。';
+        changeRequestValidation.classList.remove('hidden');
+        return;
+      }
+      businessTagValues[dimension] = values;
+      const dictionaryRow = getBusinessDimensionRow(dimension);
+      const status = dictionaryRow?.querySelector('.status-badge');
+      if (status) {
+        status.textContent = '审核中';
+        status.className = 'status-badge pending';
+      }
+      addPendingRequest(dimension, values);
+      const pendingCount = document.getElementById('pendingCount');
+      const nextCount = Number(pendingCount.textContent) + 1;
+      pendingCount.textContent = String(nextCount);
+      document.getElementById('pendingFilterCount').textContent = String(nextCount);
+      closeChangeRequestModal();
+      switchAdminTab('requests');
+      showToast('标签变更已提交，当前状态：审核中');
+    }
+    document.getElementById('createChangeRequest').addEventListener('click', openChangeRequestModal);
+    document.getElementById('closeChangeRequest').addEventListener('click', closeChangeRequestModal);
+    document.getElementById('cancelChangeRequest').addEventListener('click', closeChangeRequestModal);
+    document.getElementById('submitChangeRequest').addEventListener('click', submitChangeRequest);
+    changeRequestDimension.addEventListener('change', openChangeRequestModal);
+    document.getElementById('addChangeValue').addEventListener('click', () => {
+      const values = getEditedChangeValues();
+      values.push({ cn: '', en: '' });
+      renderChangeValues(values);
+      const inputs = changeRequestValues.querySelectorAll('.change-value-input');
+      inputs[inputs.length - 2]?.focus();
+    });
+    changeRequestValues.addEventListener('click', (event) => {
+      const removeButton = event.target.closest('.remove-change-value');
+      if (!removeButton) return;
+      const row = removeButton.closest('.change-value-row');
+      const values = getEditedChangeValues().filter((_, index) => index !== Number(row.dataset.index));
+      renderChangeValues(values);
+    });
+    changeRequestModal.addEventListener('click', (event) => { if (event.target === changeRequestModal) closeChangeRequestModal(); });
+
+    const reviewDrawer = document.getElementById('reviewDrawer');
+    let currentRequestRow = null;
+    const openReviewDrawer = (row) => {
+      currentRequestRow = row;
+      const requestStatus = row.querySelector('.request-status')?.textContent.trim() || '待审核';
+      const isPending = requestStatus === '待审核';
+      const isRejected = requestStatus === '已驳回';
+      const canOpen = currentRole === 'platform' ? isPending : (isRejected || (isPending && row.dataset.owner === 'current'));
+      if (!canOpen) return;
+      const isMarketRequest = row.dataset.request === 'market-attribute';
+      const isBulkChangeRequest = row.dataset.request?.startsWith('change-');
+      const changeDimension = isBulkChangeRequest ? row.dataset.request.replace('change-', '') : null;
+      const changeValues = isBulkChangeRequest ? JSON.parse(row.dataset.values || '[]') : [];
+      const changeDetail = changeDimension ? businessDimensions[changeDimension] : null;
+      const requestDimension = row.dataset.dimension || (isMarketRequest ? 'MARKET_ATTRIBUTE' : 'PERSON_TYPE');
+      document.querySelector('.change-box h3').textContent = isBulkChangeRequest ? '属性值快照' : '新增标签值';
+      document.getElementById('drawerChangeType').textContent = isBulkChangeRequest ? '属性值调整' : '新增';
+      document.getElementById('drawerCodeRow').classList.toggle('hidden', isBulkChangeRequest);
+      document.getElementById('drawerDimension').textContent = isBulkChangeRequest ? `${changeDetail.name} ${changeDetail.code}` : requestDimension;
+      document.getElementById('drawerReason').textContent = isRejected && row.dataset.rejectionReason ? row.dataset.rejectionReason : (isBulkChangeRequest ? '事业部编辑该维度的最终属性值列表后提交，等待平台审核。' : (isMarketRequest ? '用于区分已经成熟运营的市场，与New Market形成互斥选择。' : '用于标记专业测评人与媒体评审角色，区别于普通Creator。'));
+      document.getElementById('drawerValueCn').textContent = isBulkChangeRequest ? changeValues.map((value) => value.cn).join('、') : (isMarketRequest ? '成熟市场' : '测评人');
+      document.getElementById('drawerValueEn').textContent = isBulkChangeRequest ? changeValues.map((value) => value.en).join(', ') : (isMarketRequest ? 'Mature Market' : 'Reviewer');
+      document.getElementById('drawerValueCode').textContent = isBulkChangeRequest ? '未设置' : (isMarketRequest ? 'MATURE_MARKET' : 'REVIEWER');
+      const drawerStatusClass = requestStatus === '已通过' ? 'passed' : requestStatus === '已驳回' ? 'rejected' : requestStatus === '已撤回' ? 'withdrawn' : 'pending';
+      document.getElementById('drawerStatus').textContent = requestStatus;
+      document.getElementById('drawerStatus').className = `status-badge ${drawerStatusClass}`;
+      document.getElementById('rejectPanel').classList.add('hidden');
+      document.getElementById('rejectValidation').classList.add('hidden');
+      document.getElementById('rejectReason').value = '';
+      document.getElementById('rejectRequest').textContent = '驳回';
+      document.getElementById('approveRequest').classList.toggle('hidden', !(currentRole === 'platform' && isPending));
+      document.getElementById('rejectRequest').classList.toggle('hidden', !(currentRole === 'platform' && isPending));
+      document.getElementById('withdrawRequest').classList.toggle('hidden', !(currentRole === 'business' && isPending && row.dataset.owner === 'current'));
+      reviewDrawer.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    };
+    const closeReviewDrawer = () => {
+      reviewDrawer.classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+    document.querySelectorAll('.request-row').forEach((row) => row.addEventListener('click', () => openReviewDrawer(row)));
+    document.getElementById('closeReview').addEventListener('click', closeReviewDrawer);
+    reviewDrawer.addEventListener('click', (event) => { if (event.target === reviewDrawer) closeReviewDrawer(); });
+
+    const renderRequestActions = () => {
+      document.querySelectorAll('#requestsPanel tbody tr').forEach((row) => {
+        const actionCell = row.querySelector('.request-actions');
+        const status = row.querySelector('.request-status')?.textContent.trim();
+        if (!actionCell) return;
+        actionCell.innerHTML = '<span class="section-note">无操作</span>';
+        if (currentRole === 'platform' && status === '待审核') {
+          actionCell.innerHTML = '<button class="request-action platform-review" type="button">去审核</button>';
+          actionCell.querySelector('button').addEventListener('click', (event) => { event.stopPropagation(); openReviewDrawer(row); });
+        }
+        if (currentRole === 'business' && status === '待审核' && row.dataset.owner === 'current') {
+          actionCell.innerHTML = '<button class="request-action danger business-submit" type="button">撤回审核</button>';
+          actionCell.querySelector('button').addEventListener('click', (event) => { event.stopPropagation(); withdrawRequest(row); });
+        }
+        if (currentRole === 'business' && status === '已驳回') {
+          actionCell.innerHTML = '<button class="request-action business-submit" type="button">查看驳回原因</button>';
+          actionCell.querySelector('button').addEventListener('click', (event) => { event.stopPropagation(); openReviewDrawer(row); });
+        }
+      });
+    };
+
+    const decrementPending = () => {
+      const counter = document.getElementById('pendingCount');
+      const nextCount = Math.max(0, Number(counter.textContent) - 1);
+      counter.textContent = String(nextCount);
+      document.getElementById('pendingFilterCount').textContent = String(nextCount);
+    };
+    const withdrawConfirmModal = document.getElementById('withdrawConfirmModal');
+    let pendingWithdrawRow = null;
+    const closeWithdrawConfirm = () => {
+      pendingWithdrawRow = null;
+      withdrawConfirmModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    };
+    const completeWithdraw = (row) => {
+      const status = row.querySelector('.request-status');
+      status.textContent = '已撤回';
+      status.className = 'status-badge withdrawn request-status';
+      row.classList.remove('request-row');
+      decrementPending();
+      renderRequestActions();
+      showToast('申请已撤回');
+      closeWithdrawConfirm();
+    };
+    function withdrawRequest(row) {
+      if (currentRole !== 'business' || !row || row.dataset.owner !== 'current') return;
+      pendingWithdrawRow = row;
+      withdrawConfirmModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    const restoreSubmittedDimensionStatus = () => {
+      const requestType = currentRequestRow?.dataset.request || '';
+      if (!requestType.startsWith('change-')) return;
+      const dimension = requestType.replace('change-', '');
+      const dictionaryStatus = getBusinessDimensionRow(dimension)?.querySelector('.status-badge');
+      if (dictionaryStatus) {
+        dictionaryStatus.textContent = '已发布';
+        dictionaryStatus.className = 'status-badge passed';
+      }
+    };
+    function approveRequest() {
+      if (currentRole !== 'platform' || !currentRequestRow) return;
+      const status = currentRequestRow.querySelector('.request-status');
+      status.textContent = '已通过';
+      status.className = 'status-badge passed request-status';
+      currentRequestRow.classList.remove('request-row');
+      restoreSubmittedDimensionStatus();
+      renderRequestActions();
+      decrementPending();
+      closeReviewDrawer();
+      showToast('申请已通过，标签字典新版本已发布');
+    }
+    function rejectRequest() {
+      if (currentRole !== 'platform') return;
+      const panel = document.getElementById('rejectPanel');
+      const button = document.getElementById('rejectRequest');
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        button.textContent = '确认驳回';
+        document.getElementById('rejectReason').focus();
+        return;
+      }
+      const reason = document.getElementById('rejectReason').value.trim();
+      if (!reason) {
+        document.getElementById('rejectValidation').classList.remove('hidden');
+        return;
+      }
+      const status = currentRequestRow.querySelector('.request-status');
+      status.textContent = '已驳回';
+      status.className = 'status-badge rejected request-status';
+      currentRequestRow.classList.remove('request-row');
+      currentRequestRow.dataset.rejectionReason = reason;
+      restoreSubmittedDimensionStatus();
+      renderRequestActions();
+      decrementPending();
+      closeReviewDrawer();
+      showToast('申请已驳回');
+    }
+    document.getElementById('approveRequest').addEventListener('click', approveRequest);
+    document.getElementById('rejectRequest').addEventListener('click', rejectRequest);
+    document.getElementById('withdrawRequest').addEventListener('click', () => withdrawRequest(currentRequestRow));
+    document.getElementById('cancelWithdraw').addEventListener('click', closeWithdrawConfirm);
+    document.getElementById('confirmWithdraw').addEventListener('click', () => { if (pendingWithdrawRow) completeWithdraw(pendingWithdrawRow); });
+    withdrawConfirmModal.addEventListener('click', (event) => { if (event.target === withdrawConfirmModal) closeWithdrawConfirm(); });
+
+    const applyAccountContext = () => {
+      const isPlatform = currentRole === 'platform';
+      document.body.dataset.role = currentRole;
+      document.getElementById('profileAvatar').textContent = isPlatform ? '管' : '高';
+      document.getElementById('profileName').textContent = isPlatform ? '平台管理员' : '高雯';
+      document.getElementById('tagManagementTitle').textContent = isPlatform ? '标签审核' : '标签管理';
+      document.getElementById('tagManagementSubtitle').textContent = isPlatform ? '平台审核人 · 审核事业部提交的标签变更' : '统一管理公共维度与事业部扩展维度';
+      document.getElementById('requestTabLabel').textContent = isPlatform ? '审核申请' : '我的申请';
+      document.getElementById('createChangeRequest').classList.toggle('hidden', isPlatform);
+      renderRequestActions();
+    };
+    applyAccountContext();
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !filterWorkbench.classList.contains('hidden')) cancelAllFilterDrafts();
+      if (event.key === 'Escape' && !uploadModal.classList.contains('hidden')) closeUploadModal();
+      if (event.key === 'Escape' && !reviewDrawer.classList.contains('hidden')) closeReviewDrawer();
+      if (event.key === 'Escape' && !withdrawConfirmModal.classList.contains('hidden')) closeWithdrawConfirm();
+    });
+
+    if (window.lucide) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+  </script>
+</body>
+</html>
